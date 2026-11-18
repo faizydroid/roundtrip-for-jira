@@ -1,0 +1,28 @@
+# Tech rules
+
+- **Language:** TypeScript in strict mode, with ES modules.
+- **The core library** has no Atlassian runtime dependency. The same code runs in the Forge functions, the playground page and the tests.
+- **Forge app:**
+  - `manifest.yml`, with the issue action as a UI module.
+  - `@forge/api`'s `requestJira` for Jira REST API v3, with ADF bodies.
+  - `action` modules exposed as tools through one `rovo:mcp` module.
+- **Forge limits to design for:**
+  - UI-invoked functions: 25 s.
+  - Actions and MCP tools: 55 s.
+  - Front-end `invoke` payloads: 500 KB per request, 5 MB per response.
+  - Memory: 512 MB by default.
+- **Forge CLI:**
+  - It's a project devDependency, pinned to 14.2.0. Run it as `npx forge ...`.
+  - **Never run plain `forge` on this machine.** That's Foundry's forge, the owner's Ethereum tool.
+  - Forge CLI 15.x needs Node 24.22 or newer, and this machine has Node 24.16. Don't upgrade Node without the owner, because other work of theirs runs on it.
+- **Tests:**
+  - Property-based round-trip tests are required. For any generated ADF document, ADF to Markdown to ADF with no edit must return the same document, and any edit that touches a locked token must be refused.
+  - The core spec picks the test runner and the property-testing library.
+- **Playground:** a static page with no server, deployable to GitHub Pages.
+- **The machine:**
+  - Windows 11 with PowerShell 5.1. Read files with `-Encoding UTF8`.
+  - One shared hard disk is often saturated by the owner's other work, so installs and tests can be slow. Rerun a timeout once before treating it as a bug, and never change timeouts to get past load.
+  - Never stop or slow the owner's other processes.
+- **Git:**
+  - Never push or create remotes without the owner's approval, and never change git config.
+  - Commit messages: a conventional prefix plus a plain-English summary.
