@@ -1,0 +1,43 @@
+{
+  "name": "@roundtrip/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Jira ADF to Markdown and back, with locked tokens and a guard that refuses lossy saves.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json",
+    "test": "node --test --test-reporter=spec \"test/**/*.test.ts\"",
+    "bench": "node bench/bench.ts"
+  },
+  "dependencies": {
+    "mdast-util-from-markdown": "2.1.0",
+    "mdast-util-gfm-strikethrough": "2.0.1",
+    "mdast-util-gfm-table": "2.0.1",
+    "mdast-util-gfm-task-list-item": "2.0.1",
+    "micromark-extension-gfm-strikethrough": "2.1.0",
+    "micromark-extension-gfm-table": "2.1.2",
+    "micromark-extension-gfm-task-list-item": "2.1.0"
+  },
+  "devDependencies": {
+    "@types/mdast": "4.0.4",
+    "@types/node": "24.19.2",
+    "ajv": "8.20.0",
+    "ajv-draft-04": "1.0.0",
+    "fast-check": "4.10.3",
+    "typescript": "5.9.3"
+  }
+}
