@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Roundtrip">
+  <rect width="64" height="64" rx="14" fill="#5E4DB2"/>
+  <path d="M15 28a17 17 0 0 1 29-9" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+  <path d="M45 11v9h-9" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M49 36a17 17 0 0 1-29 9" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+  <path d="M19 53v-9h9" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M27.5 30v-3.5a4.5 4.5 0 0 1 9 0V30" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+  <rect x="24" y="30" width="16" height="12" rx="2.5" fill="#FFFFFF"/>
+  <circle cx="32" cy="35.5" r="1.8" fill="#5E4DB2"/>
+</svg>

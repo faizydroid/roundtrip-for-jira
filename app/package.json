@@ -1,0 +1,42 @@
+{
+  "name": "roundtrip-for-jira-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Roundtrip for Jira: the Forge app. Edit a Jira issue description as Markdown, in Jira or through AI agents, without losing anything.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p static/dialog/tsconfig.json && tsc -p test/browser/tsconfig.json",
+    "test": "node --test --test-reporter=spec \"test/**/*.test.ts\"",
+    "test:browser": "node test/browser/dialog.smoke.ts",
+    "build:core": "npm --prefix ../core run build",
+    "build:dialog": "vite build --config static/dialog/vite.config.ts",
+    "build": "npm run build:core && npm run build:dialog",
+    "forge": "node ../node_modules/@forge/cli/out/bin/cli.js",
+    "lint": "node ../node_modules/@forge/cli/out/bin/cli.js lint",
+    "deploy": "npm run build && node ../node_modules/@forge/cli/out/bin/cli.js deploy --non-interactive",
+    "seed": "node --env-file-if-exists=../.env scripts/seed-test-issues.ts"
+  },
+  "dependencies": {
+    "@forge/api": "8.5.0",
+    "@forge/bridge": "7.3.0",
+    "@forge/resolver": "2.0.2",
+    "@roundtrip/core": "file:../core",
+    "@roundtrip/editor": "file:../editor",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "playwright-core": "1.65.1",
+    "typescript": "5.9.3",
+    "vite": "8.3.8",
+    "yaml": "2.9.1"
+  }
+}

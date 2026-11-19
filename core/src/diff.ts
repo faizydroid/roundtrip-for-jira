@@ -123,3 +123,53 @@ export function lineDiff(oldText: string, newText: string, maxCost: number): Dif
   }
   return out;
 }
+
+/** A line diff folded for display: changed lines with a little context, and runs of unchanged lines as one item. */
+export type FoldedItem =
+  | { kind: 'line'; op: DiffLine['op']; text: string; oldLine?: number; newLine?: number }
+  | { kind: 'skip'; count: number };
+
+/**
+ * Keeps at most `context` unchanged lines around each change. A longer run of unchanged
+ * lines becomes one `skip` item, except a run of a single line, which stays as it is.
+ */
+export function foldDiff(diff: readonly DiffLine[], context = 2): FoldedItem[] {
+  const n = diff.length;
+  const keep: boolean[] = new Array(n).fill(false);
+  const reach = Math.max(0, Math.floor(context));
+  for (let i = 0; i < n; i++) {
+    if ((diff[i] as DiffLine).op === 'equal') continue;
+    for (let k = Math.max(0, i - reach); k <= Math.min(n - 1, i + reach); k++) keep[k] = true;
+  }
+  const out: FoldedItem[] = [];
+  let i = 0;
+  while (i < n) {
+    if (!keep[i]) {
+      let j = i;
+      while (j < n && !keep[j]) j++;
+      if (j - i > 1) {
+        out.push({ kind: 'skip', count: j - i });
+        i = j;
+        continue;
+      }
+    }
+    const line = diff[i] as DiffLine;
+    const item: FoldedItem = { kind: 'line', op: line.op, text: line.text };
+    if (line.oldLine !== undefined) item.oldLine = line.oldLine;
+    if (line.newLine !== undefined) item.newLine = line.newLine;
+    out.push(item);
+    i++;
+  }
+  return out;
+}
+
+/** The folded diff as text: "+ " and "- " for changed lines, two spaces for context, "@@ n unchanged lines @@" for folds. */
+export function diffText(items: readonly FoldedItem[]): string {
+  if (items.length === 0) return '';
+  const lines = items.map((item) => {
+    if (item.kind === 'skip') return `@@ ${item.count} unchanged line${item.count === 1 ? '' : 's'} @@`;
+    const sign = item.op === 'insert' ? '+ ' : item.op === 'delete' ? '- ' : '  ';
+    return sign + item.text;
+  });
+  return `${lines.join('\n')}\n`;
+}

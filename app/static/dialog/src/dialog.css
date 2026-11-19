@@ -1,0 +1,234 @@
+/* The dialog's layout (design 6.1). The editor's own styles, and the color variables, are in @roundtrip/editor. */
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--rt-surface);
+  color: var(--rt-text);
+  font-family: var(--rt-sans);
+  font-size: 14px;
+}
+
+.rt-dialog {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  box-sizing: border-box;
+  padding: 20px 24px;
+  gap: 8px;
+}
+
+.rt-dialog-center {
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.rt-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.rt-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rt-title h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--rt-text);
+}
+
+.rt-key {
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: var(--rt-info-bg);
+  color: var(--rt-link);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rt-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--rt-subtle);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.rt-hint {
+  margin: 0;
+  color: var(--rt-subtle);
+  font-size: 13px;
+}
+
+.rt-hint-note {
+  color: var(--rt-removed-text);
+}
+
+.rt-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 20px;
+}
+
+@media (max-width: 1099px) {
+  .rt-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(260px, 1fr) auto;
+  }
+}
+
+.rt-editor-pane {
+  min-height: 0;
+  height: 100%;
+}
+
+.rt-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 12px;
+}
+
+.rt-tabs {
+  display: flex;
+  gap: 20px;
+  border-bottom: 1px solid var(--rt-border);
+}
+
+.rt-tab {
+  padding: 6px 0;
+  margin-bottom: -1px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--rt-subtle);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.rt-tab[aria-selected='true'] {
+  color: var(--rt-link);
+  border-bottom-color: var(--rt-link);
+  font-weight: 600;
+}
+
+.rt-tab:focus-visible,
+.rt-button:focus-visible,
+.rt-toggle input:focus-visible {
+  outline: 2px solid var(--rt-focus);
+  outline-offset: 2px;
+}
+
+.rt-tab-panel {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.rt-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.rt-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 3px;
+  background: var(--rt-button);
+  color: var(--rt-text);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.rt-button:hover {
+  background: var(--rt-button-hover);
+}
+
+.rt-button-primary {
+  background: var(--rt-primary);
+  color: var(--rt-on-primary);
+}
+
+.rt-button-primary:hover {
+  background: var(--rt-primary-hover);
+}
+
+.rt-button:disabled {
+  background: var(--rt-disabled-bg);
+  color: var(--rt-disabled-text);
+  cursor: not-allowed;
+}
+
+.rt-message {
+  padding: 12px 16px;
+  border-radius: 4px;
+  color: var(--rt-text);
+}
+
+.rt-message p,
+.rt-message ul {
+  margin: 6px 0 0;
+}
+
+.rt-message ul {
+  padding-left: 18px;
+}
+
+.rt-message .rt-button {
+  margin-top: 10px;
+}
+
+.rt-message-warning {
+  background: var(--rt-warning-bg);
+}
+
+.rt-spinner {
+  width: 24px;
+  height: 24px;
+  border: 3px solid var(--rt-border);
+  border-top-color: var(--rt-link);
+  border-radius: 50%;
+  animation: rt-spin 0.8s linear infinite;
+}
+
+.rt-spinner-small {
+  width: 12px;
+  height: 12px;
+  border-width: 2px;
+  border-top-color: var(--rt-on-primary);
+}
+
+@keyframes rt-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rt-spinner {
+    animation-duration: 2.4s;
+  }
+}

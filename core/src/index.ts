@@ -1,15 +1,20 @@
 // Public API of @roundtrip/core (design section 2).
 
 import { analyze, checkEdit, type CheckOptions, type Reason, type Stats, type Verdict } from './guard.ts';
-import type { DiffLine } from './diff.ts';
+import { diffText, foldDiff, lineDiff as diffWithCost, type DiffLine, type FoldedItem } from './diff.ts';
 import { resolveLimits, DEFAULT_LIMITS, type Limits } from './limits.ts';
 import type { Doc } from './model.ts';
-import type { Problem } from './parse.ts';
+import { readMarkdown, type Problem } from './parse.ts';
 import { loadDocument, fingerprintOf, renderDocument, type LockedInfo } from './render.ts';
 
-export { checkEdit, DEFAULT_LIMITS };
-export type { CheckOptions, DiffLine, Doc, Limits, LockedInfo, Problem, Reason, Stats, Verdict };
+export { checkEdit, DEFAULT_LIMITS, diffText, foldDiff };
+export type { CheckOptions, DiffLine, Doc, FoldedItem, Limits, LockedInfo, Problem, Reason, Stats, Verdict };
 export { samples, type Sample } from './samples/index.ts';
+
+/** Line diff between two texts, as the guard computes it for verdicts. */
+export function lineDiff(oldText: string, newText: string): DiffLine[] {
+  return diffWithCost(oldText, newText, DEFAULT_LIMITS.maxBlockDiffCost);
+}
 
 export interface Options {
   limits?: Partial<Limits>;
@@ -50,6 +55,46 @@ export function toAdf(markdown: string, base: unknown, options?: AdfOptions): Ad
     return { ok: true, document: analysis.document, problems: [] };
   } catch {
     return { ok: false, problems: [{ code: 'INTERNAL_ERROR', message: 'The Markdown couldn\'t be turned into ADF.' }] };
+  }
+}
+
+/** A token found in Markdown, as the guard reads it. */
+export interface FoundToken {
+  /** Like "mention/1". */
+  id: string;
+  kind: string;
+  block: boolean;
+  /** The label (inline) or the preview (block), as read. */
+  text: string;
+  /** Character offsets in the Markdown, after CRLF and CR are turned into LF. */
+  start: number;
+  end: number;
+  line: number;
+}
+
+/**
+ * Every token in some Markdown, found with the same parser the guard uses. For editors that show
+ * tokens as chips. It never fails: Markdown it can't read gives an empty list.
+ */
+export function findTokens(markdown: string, options?: Options): FoundToken[] {
+  try {
+    if (typeof markdown !== 'string') return [];
+    const limits = resolveLimits(options?.limits);
+    if (markdown.length > limits.maxMarkdownChars) return [];
+    const parsed = readMarkdown(markdown, limits.maxDepth);
+    return parsed.tokens
+      .map((token) => ({
+        id: token.id,
+        kind: token.kind,
+        block: token.block,
+        text: token.text,
+        start: token.position.start,
+        end: token.position.end,
+        line: token.position.line,
+      }))
+      .sort((a, b) => a.start - b.start);
+  } catch {
+    return [];
   }
 }
 
