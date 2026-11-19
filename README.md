@@ -2,14 +2,95 @@
 
 Edit a Jira issue description as plain Markdown, by hand or with an AI agent, without losing images, panels, mentions or anything else Markdown can't show. Those parts are locked in the text, and every save is checked against what was there before. If a save would lose something, Roundtrip refuses it and shows what would have changed.
 
-**Status:** in development (November 2026), for Atlassian Codegeist 2026 and Kiroween 2026. Built with [Kiro](https://kiro.dev).
+**Status:** in development (November 2026), for Atlassian Codegeist 2026 and Kiroween 2026. Built with [Kiro](https://kiro.dev). The Forge app is built and tested offline and in a browser, but it isn't deployed yet: see [What was tested](#what-was-tested).
 
 ## Why
 
 - Jira Cloud has no plain-text editor. The request for one, [JRACLOUD-72631](https://jira.atlassian.com/browse/JRACLOUD-72631), has 1,789 votes.
 - AI agents edit Jira all day. Atlassian's Rovo MCP server handles more than 5 million tool calls a day, and nearly a third of them are writes ([Atlassian](https://www.atlassian.com/blog/jira/mcp-enhancements)).
-- Those edits can lose content without any warning. [docs/evidence.md](docs/evidence.md) shows a reproduction with Atlassian's own MCP connector.
+- Those edits can lose content without any warning. [docs/evidence.md](docs/evidence.md) shows a reproduction with Atlassian's own MCP connector: an image inside a list item was dropped, and Jira deleted the attachment.
+
+## What's in it
+
+| Part | What it does | Where |
+|---|---|---|
+| **Edit as Markdown** | An item in an issue's ••• menu. It opens the description in an editor that shows locked parts as chips and cards, checks the edit as you type, and saves through the guard | `app/static/dialog/`, `editor/` |
+| **Two MCP tools** | "Read description as Markdown" and "Update description from Markdown", for Rovo Studio agents and outside MCP clients. The update tool has a required dry run | `app/src/backend/`, `app/manifest.yml` |
+| **A skill** | `edit-jira-description`, a SKILL.md that teaches any agent the safe routine: read, edit, dry run, show the diff, ask, save | `app/skills/`, and Kiro's copy in `.kiro/skills/` |
+| **The Roundtrip agent** | A Rovo agent that uses the skill. It always shows the change and asks before saving | `app/agent/` |
+| **The core library** | ADF to Markdown with locked tokens, Markdown back to ADF, and the guard | `core/` |
+
+Every save writes Jira's own format (ADF) through Jira's REST API, as the user. A save never passes through a lossy converter, and Jira's own permissions and history apply. The app sends nothing outside Atlassian and stores nothing.
+
+## How it decides what's safe
+
+- **Locked parts.** Anything Markdown can't show becomes a token: `[@Alex Example](locked:mention/1)` inline, or a fenced block that starts with ```` ```locked:image/1 ````. A token may move, but it can't be changed, removed, copied or invented. The editor shows tokens as chips and cards, and blocks typing inside them.
+- **The guard.** Before every save, the Forge function reads the description again and checks the edit against it. It refuses if a locked part would change or disappear, if the description changed since it was read, or if the Markdown uses something that can't be saved. Each reason comes with its line and a fix.
+- **Everything else is kept.** Blocks the edit didn't touch keep their exact JSON, including hidden attributes such as `localId` and formatting Markdown can't show, such as bold on a space.
+- **After a save,** the app reads the description back and compares it with what it sent, and checks the issue's history for anyone else's edit at the same moment. Jira has no conditional update, so another person's simultaneous edit can be overwritten. The app reports it, but can't prevent it.
+
+## Install (for judges and testers)
+
+> The installation link will be here after the production deploy (planned for Dec 15, 2026). Until then, the app can only be installed by its owner.
+
+1. Open the installation link, choose your Jira site, and approve the app's two permissions: read and write Jira work.
+2. Open any issue, choose **•••**, then **Edit as Markdown**.
+3. The first time, Jira asks you to **Allow access**. Roundtrip then reads and writes as you, with your permissions.
+
+## Use "Edit as Markdown"
+
+1. Edit the text. Images, mentions, panels and tables show as chips and cards. You can move them, but not change them.
+2. The panel on the right shows the verdict as you type: **Ready to save**, **No changes yet**, or **Can't save yet** with each problem. Select a problem to jump to it.
+3. **Changes** shows the diff. **Locked parts** lists every chip and card. **Show tokens as text** shows the Markdown underneath.
+4. Select **Save**. Roundtrip checks again against Jira's current description, saves, and refreshes the issue.
+
+## Ask the Roundtrip agent
+
+1. In Jira, open **Rovo** and choose the **Roundtrip** agent.
+2. Ask in plain words, such as "Turn the steps in SCRUM-8 into a numbered list".
+3. The agent reads the description, runs a dry run, shows you the diff, and asks **Save this change?** It saves only after you say yes.
+
+## Add the tools to your own Rovo Studio agent
+
+1. In Rovo, choose **Create agent**, then skip to the manual step.
+2. Under **Tools**, choose **Add tools**, find **Roundtrip for Jira** under connected apps, and add both tools.
+3. Under **Skills**, add **edit-jira-description** if Rovo lists it. Skills are in Preview, and whether Rovo lists app skills here hasn't been checked yet.
+
+## Connect an outside MCP client, such as Kiro or Claude Code
+
+1. A site admin turns the tools on: Atlassian Administration, then **Apps**, **Sites**, your site, **Connected apps**, **Roundtrip for Jira**, and **Tools**.
+2. Add `https://mcp.atlassian.com/forge/<appId>` to your client as a remote MCP server. The app ID will be listed here after registration.
+3. Sign in when the client asks, and choose your site.
+4. Give the client the skill, [`app/skills/edit-jira-description/SKILL.md`](app/skills/edit-jira-description/SKILL.md). Kiro already has it in `.kiro/skills/`.
+5. If a tool answers `CONSENT_REQUIRED`, open "Edit as Markdown" on any issue once and choose **Allow access**.
+
+## What was tested
+
+| What | How | Result | Record |
+|---|---|---|---|
+| The core library | 66 tests, 9 of them property-based, with 2,000 generated cases each | All pass | [docs/checks/core-2026-11-19.md](docs/checks/core-2026-11-19.md), [docs/checks/forge-app-2026-11-20.md](docs/checks/forge-app-2026-11-20.md) |
+| The app's logic | 84 tests against an in-memory Jira: every outcome, retry and error | All pass | [docs/checks/forge-app-2026-11-20.md](docs/checks/forge-app-2026-11-20.md) |
+| The editor | 22 tests, including a property test, with 2,000 cases, that it finds exactly the tokens the core library writes | All pass | same |
+| The real dialog in a browser | 7 checks in Chromium, with a fake Forge bridge and the in-memory Jira | All pass | same |
+| **On a real Jira site** | **Not yet.** The app isn't deployed | | same |
+
+Roundtrip only claims what's in that table. "Lossless" here means what the property tests prove: for every generated document, a round trip with no edit returns the same document, and every edit that touches a locked part is refused.
+
+## Build and test
+
+Node 22 or newer. From the repo's root:
+
+```
+npm install
+npm --prefix core install
+npm --prefix editor install
+npm --prefix app install
+npm run test:quick                 # the offline tests of all three packages
+npm --prefix app run test:browser  # the dialog in Chromium (uses a Chromium that Playwright installed)
+```
+
+The Forge CLI is pinned to 14.2.0 and runs from the repo, as `npm --prefix app run forge -- <command>`.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The ADF JSON schema in `core/test/fixtures/adf-schema/` is Atlassian's, under Apache-2.0, and is used only by the tests.

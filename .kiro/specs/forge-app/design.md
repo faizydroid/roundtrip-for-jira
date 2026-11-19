@@ -302,6 +302,8 @@ A failed check returns `INPUT_INVALID`, naming the input and the rule.
 | The core library's codes | Over a limit, or not valid ADF (8.6) | The library's message |
 | `INTERNAL_ERROR` | Anything unexpected before the write | "Something went wrong, and nothing was saved." After the write started, `WRITE_UNCERTAIN` instead |
 
+On the write, HTTP 429 means Jira didn't take the request, so it's `JIRA_BUSY`. A 5xx answer can come after the write landed, so it's `WRITE_UNCERTAIN`.
+
 ### 4.10 Logs (9.1)
 
 Each request logs one line, such as `{"op":"save","outcome":"saved","ms":812,"retries":0}`. Logs never hold contents, keys, IDs, names or inputs. An error logs its outcome code, never Jira's message or a stack with values in it.
@@ -314,9 +316,7 @@ A React component around CodeMirror 6, plus the panels that the dialog and the p
 
 ### 5.2 How it shows tokens (12.1, 12.3, 12.4)
 
-- **Finding tokens:** `tokens.ts` scans the text for the two forms the core library writes:
-  - inline: `[label](locked:kind/n)`, where the label may hold backslash escapes;
-  - block: a line that opens a fence with ```` ```locked:kind/n ````, up to the closing fence of the same length and indentation.
+- **Finding tokens:** `tokens.ts` uses the core library's own parser, through its `findTokens` export, so the editor finds exactly the tokens the guard reads. A first version had its own scanner, and a property test showed it missing tokens in some lists. Reading takes up to about 70 ms near Jira's size limit, so the editor maps the known token ranges through each change, and scans again 150 ms after the user stops typing.
 - **Chips:** each inline token is shown as a chip with an icon for its kind and its label, such as "@ Alex Example" or "2026-12-04".
 - **Cards:** each block token is shown as a card with its kind, the first line of its preview in bold, and up to 3 more lines, muted. Longer previews end with "and 6 more lines".
 - **Plain text:** a "Show tokens as text" switch turns chips and cards off, so the Markdown underneath can always be seen (12.3). The protection in 5.3 stays on.
@@ -335,7 +335,10 @@ A React component around CodeMirror 6, plus the panels that the dialog and the p
 | Pastes text with a token in it | Allowed. The guard refuses a duplicate |
 | Undoes | Works as usual, including for deleted tokens |
 
-CodeMirror's `atomicRanges` handles cursor moves and deletion next to a token. A transaction filter blocks any change that touches the inside of a token without covering all of it.
+| Types or pastes right at a card's edge | The text goes onto its own line, inside the same list item or quote, so the card stays whole |
+| Deletes the line break before a card | Nothing. The change is blocked, because it would join text to the card's fence line |
+
+CodeMirror's `atomicRanges` handles cursor moves and deletion next to a token. A transaction filter blocks any change that touches the inside of a token without covering all of it, and moves text typed at a card's edge onto its own line.
 
 ### 5.4 Problems in the text (12.4, 12.5)
 
@@ -359,8 +362,8 @@ CodeMirror's `atomicRanges` handles cursor moves and deletion next to a token. A
 
 ### 5.7 The live check (3.2)
 
-- **When:** 300 ms after the last keystroke, `live-check.ts` runs `checkEdit` against the description the dialog loaded.
-- **How fast:** in Node, a check on a description near Jira's 32,767-character limit took at most 84.2 ms (`docs/checks/core-2026-11-19.md`). A browser is likely slower **(measure in 11.6)**.
+- **When:** 200 ms after the last keystroke, `live-check.ts` runs `checkEdit` against the description the dialog loaded.
+- **How fast:** in Chromium, the check on a description near Jira's 32,767-character limit took 106 to 133 ms, and the verdict showed 425 to 846 ms after the last keystroke (`docs/checks/forge-app-2026-11-20.md`). The pause was 300 ms at first, and was shortened to leave more margin under the 1 second of requirement 3.2.
 - **What it decides:** only whether Save works. The Forge function runs the guard again on a fresh read before it writes (6.6).
 
 ### 5.8 The folded diff (3.7, 5.5)
@@ -593,7 +596,7 @@ The checks listed in requirement 10.3, plus the points marked **(verify)** in th
 
 ### 11.7 In a browser
 
-The playground spec runs the same editor outside Jira, so Playwright can test the views end to end there. The machine already has Playwright's browsers.
+`npm run test:browser` builds the real dialog with Vite, with `@forge/bridge` swapped for a fake that runs the real handlers against the in-memory Jira, and drives it in Chromium with Playwright. It checks the chips and cards, cursor moves, protection, refusal and undo, the tokens-as-text switch, a full save, the dark scheme, and typing speed near the size limit. It uses a Chromium that Playwright already installed, and downloads nothing. The playground spec will reuse it.
 
 ## 12. Test issues
 
