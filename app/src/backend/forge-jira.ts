@@ -2,7 +2,7 @@
 // Paths are built only with route, which escapes each value (requirement 6.5).
 // This is the only file in the app that talks to Jira.
 
-import api, { NeedsAuthenticationError, route, type APIResponse, type RequestInit, type Route } from '@forge/api';
+import { asUser, NeedsAuthenticationError, route, type APIResponse, type RequestInit, type Route } from '@forge/api';
 import type { Doc } from '@roundtrip/core';
 import {
   ConsentRequired,
@@ -39,7 +39,7 @@ async function send(path: Route, init: RequestInit, deadline: number): Promise<S
     }, Math.max(1, deadline - Date.now()));
   });
   try {
-    const response = await Promise.race([api.asUser().requestJira(path, { ...init, signal: controller.signal }), timedOut]);
+    const response = await Promise.race([asUser().requestJira(path, { ...init, signal: controller.signal }), timedOut]);
     if (response === 'timeout') return { ok: false, kind: 'timeout' };
     return { ok: true, response };
   } catch (error) {

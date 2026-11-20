@@ -14,7 +14,8 @@
     "test:browser": "node test/browser/dialog.smoke.ts",
     "build:core": "npm --prefix ../core run build",
     "build:dialog": "vite build --config static/dialog/vite.config.ts",
-    "build": "npm run build:core && npm run build:dialog",
+    "build:backend": "node scripts/build-backend.ts",
+    "build": "npm run build:core && npm run build:dialog && npm run build:backend",
     "forge": "node ../node_modules/@forge/cli/out/bin/cli.js",
     "lint": "node ../node_modules/@forge/cli/out/bin/cli.js lint",
     "deploy": "npm run build && node ../node_modules/@forge/cli/out/bin/cli.js deploy --non-interactive",
@@ -35,6 +36,7 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
     "playwright-core": "1.65.1",
+    "rolldown": "1.2.19",
     "typescript": "5.9.3",
     "vite": "8.3.8",
     "yaml": "2.9.1"

@@ -120,6 +120,12 @@ describe('the manifest', () => {
     }
   });
 
+  test("each action's description fits the CLI schema's 255 characters", () => {
+    for (const action of manifest.modules.action) {
+      assert.ok(action.description.length <= 255, `${action.key}: ${action.description.length} characters`);
+    }
+  });
+
   test('only the two classic Jira scopes, no egress, and inline styles as the only content exception', () => {
     assert.deepEqual(manifest.permissions.scopes, ['read:jira-work', 'write:jira-work']);
     assert.equal(manifest.permissions.external, undefined);
