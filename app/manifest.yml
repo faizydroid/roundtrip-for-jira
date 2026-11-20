@@ -12,12 +12,13 @@ modules:
       function: read-tool
       actionVerb: GET
       description: >-
-        Reads a Jira issue's description as Markdown. Images, mentions, panels, tables,
-        status lozenges, dates, emoji and other parts that Markdown can't show appear as
-        locked tokens. To edit a description: 1) call this tool; 2) edit the Markdown,
-        keeping every token exactly as written (you may move one); 3) call "Update
-        description from Markdown" with dryRun true, and show the user the result;
-        4) call it again with dryRun false to save.
+        Reads a Jira issue's description as Markdown. Images, mentions, panels,
+        tables, status lozenges, dates, emoji and other parts that Markdown
+        can't show appear as locked tokens. To edit a description: 1) call this
+        tool; 2) edit the Markdown, keeping every token exactly as written (you
+        may move one); 3) call "Update description from Markdown" with dryRun
+        true, and show the user the result; 4) call it again with dryRun false
+        to save.
       inputs:
         issue:
           title: Issue
@@ -29,12 +30,13 @@ modules:
       function: update-tool
       actionVerb: UPDATE
       description: >-
-        Saves an edited Jira issue description from Markdown, but only if nothing would
-        be lost. Start from the Markdown and version that "Read description as Markdown"
-        returned. The save is refused, with reasons and line numbers, if a locked token is
-        changed, removed or duplicated, if the description changed since it was read, or
-        if the Markdown uses something that can't be saved, such as a table, an image or
-        raw HTML. Call it with dryRun true first, then with dryRun false to save.
+        Saves an edited Jira issue description from Markdown, but only if
+        nothing would be lost. Start from the Markdown and version that "Read
+        description as Markdown" returned. The save is refused, with reasons and
+        line numbers, if a locked token is changed, removed or duplicated, if
+        the description changed since it was read, or if the Markdown uses
+        something that can't be saved, such as a table, an image or raw HTML.
+        Call it with dryRun true first, then with dryRun false to save.
       inputs:
         issue:
           title: Issue
@@ -45,17 +47,20 @@ modules:
           title: Markdown
           type: string
           required: true
-          description: The whole edited description, made from the Markdown the read tool returned.
+          description: The whole edited description, made from the Markdown the read tool
+            returned.
         version:
           title: Version
           type: string
           required: true
-          description: The version the read tool returned with that Markdown. Pass it unchanged.
+          description: The version the read tool returned with that Markdown. Pass it
+            unchanged.
         dryRun:
           title: Dry run
           type: boolean
           required: true
-          description: true to check the edit and preview the change without saving. false to save it.
+          description: true to check the edit and preview the change without saving. false
+            to save it.
   rovo:mcp:
     - key: roundtrip
       name: Roundtrip for Jira
@@ -74,8 +79,9 @@ modules:
     - key: roundtrip-agent
       name: Roundtrip
       description: >-
-        Edits Jira issue descriptions as Markdown without losing images, mentions,
-        panels or other rich content. It shows every change and asks before saving.
+        Edits Jira issue descriptions as Markdown without losing images,
+        mentions, panels or other rich content. It shows every change and asks
+        before saving.
       icon: resource:agent;icon.svg
       prompt: resource:agent;prompt.md
       conversationStarters:
@@ -109,4 +115,4 @@ permissions:
 app:
   runtime:
     name: nodejs24.x
-  id: ari:cloud:ecosystem::app/00000000-0000-4000-8000-000000000000
+  id: ari:cloud:ecosystem::app/6386027b-ebf5-4f1c-b374-720e08f087f8
