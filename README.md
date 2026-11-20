@@ -2,7 +2,7 @@
 
 Edit a Jira issue description as plain Markdown, by hand or with an AI agent, without losing images, panels, mentions or anything else Markdown can't show. Those parts are locked in the text, and every save is checked against what was there before. If a save would lose something, Roundtrip refuses it and shows what would have changed.
 
-**Status:** in development (November 2026), for Atlassian Codegeist 2026 and Kiroween 2026. Built with [Kiro](https://kiro.dev). The Forge app is built and tested offline and in a browser, but it isn't deployed yet: see [What was tested](#what-was-tested).
+**Status:** in development (November 2026), for Atlassian Codegeist 2026 and Kiroween 2026. Built with [Kiro](https://kiro.dev). The Forge app is tested offline and in a browser, and deployed to a development environment on its owner's demo site. It hasn't been tried on Jira yet: see [What was tested](#what-was-tested).
 
 ## Why
 
@@ -59,7 +59,7 @@ Every save writes Jira's own format (ADF) through Jira's REST API, as the user. 
 ## Connect an outside MCP client, such as Kiro or Claude Code
 
 1. A site admin turns the tools on: Atlassian Administration, then **Apps**, **Sites**, your site, **Connected apps**, **Roundtrip for Jira**, and **Tools**.
-2. Add `https://mcp.atlassian.com/forge/<appId>` to your client as a remote MCP server. The app ID will be listed here after registration.
+2. Add `https://mcp.atlassian.com/forge/6386027b-ebf5-4f1c-b374-720e08f087f8` to your client as a remote MCP server.
 3. Sign in when the client asks, and choose your site.
 4. Give the client the skill, [`app/skills/edit-jira-description/SKILL.md`](app/skills/edit-jira-description/SKILL.md). Kiro already has it in `.kiro/skills/`.
 5. If a tool answers `CONSENT_REQUIRED`, open "Edit as Markdown" on any issue once and choose **Allow access**.
@@ -69,10 +69,11 @@ Every save writes Jira's own format (ADF) through Jira's REST API, as the user. 
 | What | How | Result | Record |
 |---|---|---|---|
 | The core library | 66 tests, 9 of them property-based, with 2,000 generated cases each | All pass | [docs/checks/core-2026-11-19.md](docs/checks/core-2026-11-19.md), [docs/checks/forge-app-2026-11-20.md](docs/checks/forge-app-2026-11-20.md) |
-| The app's logic | 84 tests against an in-memory Jira: every outcome, retry and error | All pass | [docs/checks/forge-app-2026-11-20.md](docs/checks/forge-app-2026-11-20.md) |
+| The app's logic | 85 tests against an in-memory Jira: every outcome, retry and error, and the manifest's limits | All pass | [docs/checks/forge-app-2026-11-20.md](docs/checks/forge-app-2026-11-20.md) |
 | The editor | 22 tests, including a property test, with 2,000 cases, that it finds exactly the tokens the core library writes | All pass | same |
 | The real dialog in a browser | 7 checks in Chromium, with a fake Forge bridge and the in-memory Jira | All pass | same |
-| **On a real Jira site** | **Not yet.** The app isn't deployed | | same |
+| The Forge deploy | `forge lint`, a deploy to development, an install on the owner's demo site, and `forge eligibility` | All pass. Eligible for Runs on Atlassian | same |
+| **On a real Jira site** | **Not yet.** No function has run on Jira | | same |
 
 Roundtrip only claims what's in that table. "Lossless" here means what the property tests prove: for every generated document, a round trip with no edit returns the same document, and every edit that touches a locked part is refused.
 
@@ -89,7 +90,7 @@ npm run test:quick                 # the offline tests of all three packages
 npm --prefix app run test:browser  # the dialog in Chromium (uses a Chromium that Playwright installed)
 ```
 
-The Forge CLI is pinned to 14.2.0 and runs from the repo, as `npm --prefix app run forge -- <command>`.
+The Forge CLI is pinned to 14.2.0 and runs from the repo, as `npm --prefix app run forge -- <command>`. `npm --prefix app run deploy` builds the core library, the dialog and the functions' bundle, then deploys to development. The app bundles its own functions with Rolldown, and Forge uploads that bundle as is ([why](.kiro/specs/forge-app/design.md#10-packaging-and-dependencies)).
 
 ## License
 

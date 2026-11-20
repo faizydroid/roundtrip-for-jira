@@ -6,6 +6,7 @@
   - `manifest.yml`, with the issue action as a UI module.
   - `@forge/api`'s `requestJira` for Jira REST API v3, with ADF bodies.
   - `action` modules exposed as tools through one `rovo:mcp` module.
+  - The functions are bundled by `app/scripts/build-backend.ts` (Rolldown), and Forge uploads the bundle as is (`app.package.bundler: manual@2026`). Forge's own webpack can't compile imports that name `.ts` files. Details in the forge-app design, section 10.
 - **Forge limits to design for:**
   - UI-invoked functions: 25 s.
   - Actions and MCP tools: 55 s.

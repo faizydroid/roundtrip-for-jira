@@ -47,14 +47,15 @@ Each task names the design sections and requirements it serves. The owner approv
   - `npm run seed` creates one issue per core sample, from the token in `.env`, and reports what Jira stored. `.env.example` lists the variables. The dry run works. The real run waits for the token **(owner)**.
   - _Design 12_
 
-- [ ] 12. Register, deploy and install
-  - **Blocked:** Forge needs a Developer Space to register any app, and creating one is an account-level step **(owner)**. Nothing was registered. The commands to run afterwards are in the check record.
-  - _Design 14. Requirements 1, 10.2_
+- [x] 12. Register, deploy and install
+  - The owner created a Developer Space **(owner)**. The app is registered as `6386027b-ebf5-4f1c-b374-720e08f087f8`, deployed to development as version 2.0.0, and installed in Jira on the owner's demo site, `one-atlas-bcvu.atlassian.net`. `forge lint` and `forge eligibility` pass.
+  - Lint found two tool descriptions over the 255-character limit, and Forge's bundler couldn't compile the `.ts` imports. Both are fixed: shorter descriptions, and a bundle made with Rolldown that Forge uploads as is (design 10).
+  - _Design 10, 14. Requirements 1, 10.2_
 
 - [x] 13. The README
   - Install, the dialog, the Roundtrip agent, a Rovo Studio agent, outside MCP clients and the skill, and what was tested.
   - _Requirements 11_
 
 - [ ] 14. The check record
-  - Written, with everything that ran offline and in the browser: `docs/checks/forge-app-2026-11-20.md`. It stays open until the checks on the demo site in requirement 10.3 have run, after task 12.
+  - Written, with everything that ran offline, in the browser, and in the deploy: `docs/checks/forge-app-2026-11-20.md`. It stays open until the checks on the demo site in requirement 10.3 have run. They need the owner in Jira: allowing access, the hand-made issue, and the API token for the test issues.
   - _Requirements 10.3_
