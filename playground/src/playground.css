@@ -1,0 +1,442 @@
+/* The playground's layout (design 2 and 9). Colors come from the editor's variables, which follow
+   the system's light or dark setting. The editor's own styles are in @roundtrip/editor. */
+
+:root {
+  color-scheme: light dark;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  background: var(--rt-surface);
+  color: var(--rt-text);
+  font-family: var(--rt-sans);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+a {
+  color: var(--rt-link);
+}
+
+code {
+  font-family: var(--rt-mono);
+  font-size: 0.92em;
+}
+
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--rt-focus);
+  outline-offset: 2px;
+}
+
+.pg {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 20px 24px 40px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+  .pg {
+    padding: 14px 12px 32px;
+  }
+}
+
+/* Header */
+
+.pg-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.pg-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pg-brand h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.pg-badge {
+  padding: 1px 8px;
+  border: 1px solid var(--rt-chip-border);
+  border-radius: 10px;
+  background: var(--rt-chip-bg);
+  color: var(--rt-chip-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pg-lede {
+  margin: 0;
+  max-width: 78ch;
+  color: var(--rt-subtle);
+  font-size: 15px;
+}
+
+.pg-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+
+.pg-sources {
+  color: var(--rt-subtle);
+  font-size: 13px;
+}
+
+/* Toolbar */
+
+.pg-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 12px;
+}
+
+.pg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.pg-field label,
+.pg-paste label {
+  color: var(--rt-subtle);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pg-field select {
+  height: 32px;
+  min-width: 16em;
+  max-width: 100%;
+  padding: 0 8px;
+  border: 1px solid var(--rt-border-input);
+  border-radius: 3px;
+  background: var(--rt-surface);
+  color: var(--rt-text);
+  font: inherit;
+}
+
+.pg-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  color: var(--rt-subtle);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.pg-about {
+  margin: 6px 0 14px;
+  color: var(--rt-subtle);
+  font-size: 13px;
+}
+
+/* Buttons */
+
+.pg-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 3px;
+  background: var(--rt-button);
+  color: var(--rt-text);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pg-button:hover {
+  background: var(--rt-button-hover);
+}
+
+.pg-button-primary {
+  background: var(--rt-primary);
+  color: var(--rt-on-primary);
+}
+
+.pg-button-primary:hover {
+  background: var(--rt-primary-hover);
+}
+
+.pg-button:disabled {
+  background: var(--rt-disabled-bg);
+  color: var(--rt-disabled-text);
+  cursor: not-allowed;
+}
+
+.pg-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* The paste panel */
+
+.pg-paste {
+  margin: 0 0 16px;
+  padding: 16px;
+  border: 1px solid var(--rt-border);
+  border-radius: 4px;
+  background: var(--rt-sunken);
+}
+
+.pg-paste[hidden] {
+  display: none;
+}
+
+.pg-paste h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+
+.pg-privacy {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+
+.pg-steps {
+  margin: 0 0 12px;
+  padding-left: 20px;
+}
+
+.pg-steps code {
+  word-break: break-all;
+}
+
+.pg-paste label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.pg-paste textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 9em;
+  padding: 8px;
+  resize: vertical;
+  border: 1px solid var(--rt-border-input);
+  border-radius: 3px;
+  background: var(--rt-surface);
+  color: var(--rt-text);
+  font-family: var(--rt-mono);
+  font-size: 12px;
+}
+
+.pg-error {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: var(--rt-warning-bg);
+  color: var(--rt-text);
+}
+
+/* The body: side by side from 1,100 pixels, stacked below (requirement 8.2) */
+
+.pg-main {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 1099px) {
+  .pg-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.pg-left,
+.pg-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pg-hint {
+  margin: 0;
+  color: var(--rt-subtle);
+  font-size: 13px;
+}
+
+.pg-editor {
+  height: clamp(320px, 62vh, 760px);
+}
+
+.pg-muted {
+  margin: 0;
+  color: var(--rt-subtlest);
+  font-size: 13px;
+}
+
+/* Example edits */
+
+.pg-examples h2 {
+  margin: 4px 0 2px;
+  font-size: 16px;
+}
+
+.pg-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 4px 20px;
+}
+
+.pg-group h3 {
+  margin: 10px 0 6px;
+  color: var(--rt-subtle);
+  font-size: 13px;
+}
+
+.pg-example-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pg-example-list li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.pg-example-help {
+  color: var(--rt-subtlest);
+  font-size: 12px;
+}
+
+.pg-note {
+  min-height: 1.5em;
+  margin: 10px 0 0;
+  font-size: 13px;
+}
+
+/* The right column */
+
+.pg-saved:focus {
+  outline: 2px solid var(--rt-focus);
+  outline-offset: 2px;
+}
+
+.pg-save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.pg-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  border-bottom: 1px solid var(--rt-border);
+}
+
+.pg-tab {
+  padding: 6px 0;
+  margin-bottom: -1px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--rt-subtle);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.pg-tab[aria-selected='true'] {
+  border-bottom-color: var(--rt-link);
+  color: var(--rt-link);
+  font-weight: 600;
+}
+
+.pg-tabpanel {
+  max-height: 62vh;
+  overflow: auto;
+}
+
+.pg-adf h3 {
+  margin: 12px 0 4px;
+  font-size: 13px;
+}
+
+.pg-adf p {
+  margin: 0 0 8px;
+}
+
+.pg-json {
+  margin: 0;
+  padding: 8px;
+  border-radius: 4px;
+  background: var(--rt-sunken);
+  color: var(--rt-text);
+  font-family: var(--rt-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Why this exists, and the footer */
+
+.pg-why {
+  max-width: 82ch;
+  margin-top: 36px;
+}
+
+.pg-why h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.pg-why ul {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+.pg-footer {
+  margin-top: 32px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rt-border);
+  color: var(--rt-subtle);
+  font-size: 13px;
+}
+
+.pg-footer p {
+  margin: 4px 0;
+}

@@ -4,7 +4,7 @@
     {
       "name": "Run the offline tests after each spec task",
       "trigger": "PostTaskExec",
-      "description": "After a spec task is marked done, runs the offline tests of core (50 property runs), editor and app, so a task can't be marked done on broken tests without it showing.",
+      "description": "After a spec task is marked done, runs the offline tests of core (50 property runs), editor, app and playground, so a task can't be marked done on broken tests without it showing.",
       "action": {
         "type": "command",
         "command": "npm run test:quick",

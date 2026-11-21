@@ -1,0 +1,67 @@
+# Builds the playground from source, runs the offline tests, and publishes it to GitHub Pages
+# (playground design 11.2). Before the first run, the repo's owner sets Settings > Pages > Source
+# to "GitHub Actions". Each action is pinned to the commit of its release (read on Nov 21, 2026).
+
+name: Playground on GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.16.0
+
+      - name: Install and build the core library
+        run: |
+          npm ci --prefix core
+          npm run build --prefix core
+
+      - name: Install the editor and the playground
+        run: |
+          npm ci --prefix editor
+          npm ci --prefix playground
+
+      - name: Offline tests
+        env:
+          FC_RUNS: '200'
+        run: |
+          npm test --prefix core
+          npm test --prefix editor
+          npm test --prefix playground
+
+      - name: Build the playground
+        run: npm run build --prefix playground
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: playground/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

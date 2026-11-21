@@ -9,7 +9,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "test:quick": "node scripts/test-quick.mjs"
+    "test:quick": "node scripts/test-quick.mjs",
+    "check:public": "node scripts/check-public.mjs"
   },
   "devDependencies": {
     "@forge/cli": "14.2.0"

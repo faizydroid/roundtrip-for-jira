@@ -1,5 +1,5 @@
 // Runs the offline tests of every package, quickly: core with 50 property runs
-// (unless FC_RUNS is set), then editor and app. Packages that don't exist yet are skipped.
+// (unless FC_RUNS is set), then editor, app and playground. Packages that don't exist yet are skipped.
 // Used by the Kiro hook after each spec task, and by hand: npm run test:quick
 
 import { spawnSync } from 'node:child_process';
@@ -11,7 +11,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const env = { ...process.env, FC_RUNS: process.env.FC_RUNS ?? '50' };
 const failed = [];
 
-for (const pkg of ['core', 'editor', 'app']) {
+for (const pkg of ['core', 'editor', 'app', 'playground']) {
   const dir = join(root, pkg);
   if (!existsSync(join(dir, 'package.json'))) continue;
   console.log(`\n=== ${pkg}: npm test`);
