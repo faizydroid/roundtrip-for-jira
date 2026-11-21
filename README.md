@@ -2,11 +2,15 @@
 
 Edit a Jira issue description as plain Markdown, by hand or with an AI agent, without losing images, panels, mentions or anything else Markdown can't show. Those parts are locked in the text, and every save is checked against what was there before. If a save would lose something, Roundtrip refuses it and shows what would have changed.
 
-**Status:** in development (November 2026), for Atlassian Codegeist 2026 and Kiroween 2026. Built with [Kiro](https://kiro.dev). The Forge app is tested offline and in a browser, and deployed to a development environment on its owner's demo site. It hasn't been tried on Jira yet: see [What was tested](#what-was-tested).
+**Status:** in development (November 2026), for Atlassian Codegeist 2026 and Kiroween 2026. Built with [Kiro](https://kiro.dev).
+- **The Forge app** is tested offline and in a browser, and deployed to a development environment on its owner's demo site. It hasn't been tried on Jira yet.
+- **The playground**, a web page that runs the same guard and editor with no Atlassian account, is built and tested in a browser. It isn't published yet.
+
+See [What was tested](#what-was-tested).
 
 ## Why
 
-- Jira Cloud has no plain-text editor. The request for one, [JRACLOUD-72631](https://jira.atlassian.com/browse/JRACLOUD-72631), has 1,789 votes.
+- Jira Cloud has no plain-text editor. In 2020, Atlassian removed wiki markup from its new editor, in favor of Markdown typed into the rich editor ([Atlassian](https://community.developer.atlassian.com/t/jira-cloud-new-issue-view-editor-changes/29993)). The request for a plain-text Markdown editor, [JRACLOUD-72631](https://jira.atlassian.com/browse/JRACLOUD-72631), has 1,789 votes.
 - AI agents edit Jira all day. Atlassian's Rovo MCP server handles more than 5 million tool calls a day, and nearly a third of them are writes ([Atlassian](https://www.atlassian.com/blog/jira/mcp-enhancements)).
 - Those edits can lose content without any warning. [docs/evidence.md](docs/evidence.md) shows a reproduction with Atlassian's own MCP connector: an image inside a list item was dropped, and Jira deleted the attachment.
 
@@ -19,6 +23,7 @@ Edit a Jira issue description as plain Markdown, by hand or with an AI agent, wi
 | **A skill** | `edit-jira-description`, a SKILL.md that teaches any agent the safe routine: read, edit, dry run, show the diff, ask, save | `app/skills/`, and Kiro's copy in `.kiro/skills/` |
 | **The Roundtrip agent** | A Rovo agent that uses the skill. It always shows the change and asks before saving | `app/agent/` |
 | **The core library** | ADF to Markdown with locked tokens, Markdown back to ADF, and the guard | `core/` |
+| **The playground** | A static web page with the same editor and guard, on sample descriptions or one you paste. It needs no Atlassian account, and sends nothing anywhere | `playground/` |
 
 Every save writes Jira's own format (ADF) through Jira's REST API, as the user. A save never passes through a lossy converter, and Jira's own permissions and history apply. The app sends nothing outside Atlassian and stores nothing.
 
@@ -28,6 +33,18 @@ Every save writes Jira's own format (ADF) through Jira's REST API, as the user. 
 - **The guard.** Before every save, the Forge function reads the description again and checks the edit against it. It refuses if a locked part would change or disappear, if the description changed since it was read, or if the Markdown uses something that can't be saved. Each reason comes with its line and a fix.
 - **Everything else is kept.** Blocks the edit didn't touch keep their exact JSON, including hidden attributes such as `localId` and formatting Markdown can't show, such as bold on a space.
 - **After a save,** the app reads the description back and compares it with what it sent, and checks the issue's history for anyone else's edit at the same moment. Jira has no conditional update, so another person's simultaneous edit can be overwritten. The app reports it, but can't prevent it.
+
+## Try the playground
+
+> The playground's address will be here once it's published on GitHub Pages. Until then, build and open it locally: see [Build and test](#build-and-test).
+
+1. The page opens on the case that Atlassian's MCP connector gets wrong: a screenshot under step 2 of a list. It shows as a locked card.
+2. Edit the text. The verdict on the right updates as you type, as in Jira.
+3. Under **Try an example**, choose **Remove a locked part**. That's what an agent's rewrite can do. The guard refuses it, and says why. Undo takes it back.
+4. Make an edit that saves, such as **Add a sentence**, then select **Save**. The **ADF** tab shows what the Jira app would write: only the edited block changes, and the screenshot's JSON stays exactly as it was.
+5. Pick another sample from **Description**, or choose **Paste your own** and paste a description's JSON from Jira's REST API. It stays in your browser tab.
+
+Saves stay in the page. Nothing is sent to Jira or anywhere else: the page's content security policy blocks every connection, and the browser test checks that.
 
 ## Install (for judges and testers)
 
@@ -70,8 +87,11 @@ Every save writes Jira's own format (ADF) through Jira's REST API, as the user. 
 |---|---|---|---|
 | The core library | 66 tests, 9 of them property-based, with 2,000 generated cases each | All pass | [docs/checks/core-2026-11-19.md](docs/checks/core-2026-11-19.md), [docs/checks/forge-app-2026-11-20.md](docs/checks/forge-app-2026-11-20.md) |
 | The app's logic | 85 tests against an in-memory Jira: every outcome, retry and error, and the manifest's limits | All pass | [docs/checks/forge-app-2026-11-20.md](docs/checks/forge-app-2026-11-20.md) |
-| The editor | 22 tests, including a property test, with 2,000 cases, that it finds exactly the tokens the core library writes | All pass | same |
-| The real dialog in a browser | 7 checks in Chromium, with a fake Forge bridge and the in-memory Jira | All pass | same |
+| The editor | 27 tests, including a property test, with 2,000 cases, that it finds exactly the tokens the core library writes | All pass | same, and [docs/checks/playground-2026-11-21.md](docs/checks/playground-2026-11-21.md) |
+| The real dialog in a browser | 7 checks in Chromium, with a fake Forge bridge and the in-memory Jira | All pass | [docs/checks/forge-app-2026-11-20.md](docs/checks/forge-app-2026-11-20.md) |
+| The playground's logic | 107 tests, including every example edit on every sample, checked against the guard | All pass | [docs/checks/playground-2026-11-21.md](docs/checks/playground-2026-11-21.md) |
+| The playground in a browser | 14 checks in Chromium, served from a sub-path as on GitHub Pages: every sample, a save, refusals, pasting, the keyboard alone, a phone-sized window, no outside requests, and axe-core in both themes | All pass | same |
+| **The published playground** | **Not yet.** It needs the public repo | | same |
 | The Forge deploy | `forge lint`, a deploy to development, an install on the owner's demo site, and `forge eligibility` | All pass. Eligible for Runs on Atlassian | same |
 | **On a real Jira site** | **Not yet.** No function has run on Jira | | same |
 
@@ -86,9 +106,20 @@ npm install
 npm --prefix core install
 npm --prefix editor install
 npm --prefix app install
-npm run test:quick                 # the offline tests of all three packages
-npm --prefix app run test:browser  # the dialog in Chromium (uses a Chromium that Playwright installed)
+npm --prefix playground install
+npm run test:quick                        # the offline tests of all four packages
+npm --prefix app run test:browser         # the dialog in Chromium (uses a Chromium that Playwright installed)
+npm --prefix playground run test:browser  # the playground in Chromium, the same way
 ```
+
+The playground on its own needs only `core`, `editor` and `playground` installed:
+
+```
+npm --prefix playground run build    # builds the core library, then the page into playground/dist
+npm --prefix playground run preview  # serves it at http://localhost:4173
+```
+
+`.github/workflows/pages.yml` builds and tests the same way on GitHub, and publishes `playground/dist` to GitHub Pages. Before the repo goes public, `npm run check:public` looks for secrets in every commit and checks Kiroween's rules.
 
 The Forge CLI is pinned to 14.2.0 and runs from the repo, as `npm --prefix app run forge -- <command>`. `npm --prefix app run deploy` builds the core library, the dialog and the functions' bundle, then deploys to development. The app bundles its own functions with Rolldown, and Forge uploads that bundle as is ([why](.kiro/specs/forge-app/design.md#10-packaging-and-dependencies)).
 
