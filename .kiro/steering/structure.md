@@ -12,8 +12,10 @@ roundtrip/
   core/           the library: ADF and Markdown with locked tokens, the guard, tests
   editor/         the shared editor: React and CodeMirror, for the issue action and the playground
   app/            the Forge app: manifest.yml, src/ (functions), static/ (the dialog), skills/, agent/
-  playground/     the static page that runs core/ and editor/ on sample documents
-  docs/           evidence, decisions and check records
+  playground/     the static page that runs core/ and editor/ on sample documents, or on a pasted one
+  docs/           evidence, decisions, check records, and the Kiroween texts (kiroween.md)
+  scripts/        repo-wide scripts: the quick tests, and the check before a push
+  .github/        workflows/pages.yml, which publishes the playground to GitHub Pages
   README.md, LICENSE, package.json
 ```
 

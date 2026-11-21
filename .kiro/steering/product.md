@@ -35,7 +35,11 @@ In plain words, for anyone: "Edit your Jira tasks as simple text, by hand or wit
   - Two `rovo:mcp` tools: read a description as Markdown, and update it through the guard, with a dry-run option.
   - A Rovo skill (`rovo:skill`) that teaches agents to edit through the guard, and a Rovo agent that uses it. The owner added these on Nov 20, 2026.
 - **The editor:** one editor, shared by the issue action and the playground, that shows locked parts as protected chips.
-- **Playground:** a static web page that runs the same core library and editor on sample documents, with no Atlassian account. It is Kiroween's "URL to the app".
+- **Playground:** a static web page that runs the same core library and editor on sample documents, with no Atlassian account. It is Kiroween's "URL to the app". The owner added these on Nov 21, 2026:
+  - a description the visitor pastes, which never leaves the browser;
+  - one-click example edits, whose verdicts come from the guard;
+  - publishing with GitHub Actions to GitHub Pages;
+  - drafts of the Kiroween texts in `docs/kiroween.md`.
 - **Out of scope:** comments, other fields, Confluence, a CLI, a VS Code extension, OAuth, and a full Jira client.
 
 ## Hackathons
