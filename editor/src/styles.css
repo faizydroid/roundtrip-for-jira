@@ -57,6 +57,8 @@
     --rt-link: var(--ds-link, #579dff);
     --rt-heading: var(--ds-text, #b6c2cf);
     --rt-code: var(--ds-text-accent-orange, #fea362);
+    /* Without this, the light scheme's gray is too faint on the dark surface (axe-core, Nov 21). */
+    --rt-syntax: var(--ds-text-subtlest, #8c9bab);
     --rt-chip-bg: var(--ds-background-accent-purple-subtlest, #2b273f);
     --rt-chip-border: var(--ds-border-accent-purple, #8f7ee7);
     --rt-chip-text: var(--ds-text-accent-purple-bolder, #dfd8fd);
@@ -381,6 +383,13 @@
 .rt-diff-delete {
   background: var(--rt-removed-bg);
   color: var(--rt-removed-text);
+}
+
+/* On a changed line, the subtle gray of the line numbers is too faint for WCAG AA on the line's
+   background (found by axe-core in the playground's browser test). They take the line's own color. */
+.rt-diff-insert .rt-diff-num,
+.rt-diff-delete .rt-diff-num {
+  color: inherit;
 }
 
 .rt-diff-skip {

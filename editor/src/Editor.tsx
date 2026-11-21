@@ -11,6 +11,7 @@ import { Compartment, EditorSelection, EditorState } from '@codemirror/state';
 import { EditorView, keymap, lineNumbers, placeholder as placeholderText } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
 import type { Reason } from '@roundtrip/core';
+import { applyChangesSpec, type TextChange } from './apply.ts';
 import { debounce } from './live-check.ts';
 import { diagnosticsFor, offsetOf } from './problems.ts';
 import { blockedEdit, protectTokens } from './protect.ts';
@@ -23,6 +24,11 @@ export interface EditorHandle {
   /** Moves the cursor to a token by its ID, such as "image/1". */
   goToToken(id: string): void;
   focus(): void;
+  /**
+   * Makes changes to the text as one undo step, through the same protection as typing.
+   * Returns false if they didn't go through (playground design 7).
+   */
+  applyChanges(changes: readonly TextChange[]): boolean;
 }
 
 export interface EditorProps {
@@ -142,6 +148,17 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(prop
     },
     focus() {
       view.current?.focus();
+    },
+    applyChanges(changes) {
+      const v = view.current;
+      if (!v || v.state.readOnly) return false;
+      const spec = applyChangesSpec(v.state, changes);
+      if (!spec) return false;
+      const before = v.state.doc;
+      v.dispatch(spec);
+      v.focus();
+      // The protection replaces a blocked change with no change, so the text is the same object.
+      return v.state.doc !== before;
     },
   }));
 
