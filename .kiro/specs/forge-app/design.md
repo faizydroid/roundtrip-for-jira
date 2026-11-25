@@ -453,7 +453,7 @@ Inputs: `issue`, `markdown`, `version`, `dryRun`. Answer:
 
 ### 7.3 Tool descriptions (5.7)
 
-The CLI's schema caps an action's description at 255 characters (`forge lint`, Nov 20, 2026), so each one carries the workflow in short. The rules for each input go in that input's description, which has no cap.
+The CLI's schema caps an action's description at 255 characters (`forge lint`, Nov 21, 2026), so each one carries the workflow in short. The rules for each input go in that input's description, which has no cap.
 
 **Read description as Markdown:**
 > Reads a Jira issue's description as Markdown, with images, mentions, panels and other parts Markdown can't show as locked tokens. To edit, keep each token as written and call "Update description from Markdown" with dryRun true, then dryRun false to save.
@@ -546,7 +546,7 @@ All are MIT-licensed apart from the `@forge` packages, which are Atlassian's. Th
 
 - **Building:** `npm run deploy` in `app/` builds `core/dist`, builds the dialog with Vite into `static/dialog/dist`, bundles the functions, then runs `npx forge deploy`. `tsc --noEmit` checks every package in strict mode (1.5).
 - **The functions' bundle:** `scripts/build-backend.ts` bundles `src/backend/index.ts`, the core library and the `@forge` packages into one CommonJS file, `dist/backend/index.cjs`, with Rolldown 1.2.19, the bundler inside Vite. It then loads the file and checks that it exports every handler the manifest names. The manifest's `app.package` (`bundler: manual@2026`, `path: dist`) makes Forge upload that folder as is, which Atlassian's [packaging docs](https://developer.atlassian.com/platform/forge/manifest-reference/packaging/) describe (Preview).
-- **Why not Forge's own bundler:** on the first deploy (Nov 20), its webpack ran `ts-loader` with the app's `tsconfig.json`. The app's imports name their `.ts` files, which TypeScript allows only with `noEmit`, so `ts-loader` got no output: "TypeScript emitted no output for src/backend/index.ts". Rolldown strips the types instead, so the code and the tests stay as they are.
+- **Why not Forge's own bundler:** on the first deploy (Nov 21), its webpack ran `ts-loader` with the app's `tsconfig.json`. The app's imports name their `.ts` files, which TypeScript allows only with `noEmit`, so `ts-loader` got no output: "TypeScript emitted no output for src/backend/index.ts". Rolldown strips the types instead, so the code and the tests stay as they are.
 - **Imports from `@forge` packages are named imports,** such as `makeResolver` and `asUser`. Those packages are CommonJS, and Node and the bundler disagree on what their default export is.
 - **One React:** the editor lists React as a peer dependency, and the dialog's Vite config sets `resolve.dedupe` for React, so the linked editor can't bring a second copy.
 - **Imports:** relative imports name the `.ts` file, as in `core/`, so Node runs the tests without a build step.
@@ -629,14 +629,14 @@ The checks listed in requirement 10.3, plus the points marked **(verify)** in th
 
 **In the first tasks, before the rest is built:**
 
-1. ~~Whether Forge accepts `rovo:skill` and the agent's `skills` property at deploy time.~~ **Settled Nov 20:** the deploy's manifest validation accepted `rovo:skill`, `rovo:agent` with `skills`, `rovo:mcp`, `nodejs24.x` and inline styles, with CLI 14.2.0.
-2. ~~Forge's bundler with the `file:` links, `.ts` in import paths, and `"type": "module"`.~~ **Settled Nov 20:** it fails on the `.ts` imports, so the app bundles its functions itself (section 10).
+1. ~~Whether Forge accepts `rovo:skill` and the agent's `skills` property at deploy time.~~ **Settled Nov 21:** the deploy's manifest validation accepted `rovo:skill`, `rovo:agent` with `skills`, `rovo:mcp`, `nodejs24.x` and inline styles, with CLI 14.2.0.
+2. ~~Forge's bundler with the `file:` links, `.ts` in import paths, and `"type": "module"`.~~ **Settled Nov 21:** it fails on the `.ts` imports, so the app bundles its functions itself (section 10).
 3. That the deployed app runs on `nodejs24.x`. The deploy accepted it; no function has run yet.
 4. The dialog's Vite build served as a Custom UI resource, CodeMirror under the content security policy with inline styles, and Jira's theme variables after `view.theme.enable()`.
 5. `view.refresh()` from the open dialog, and `showFlag` from an issue action.
 6. Whether the dialog needs Try again after "Allow access".
 7. `signal` in `requestJira`.
-8. ~~That `npx forge eligibility` still passes with inline styles.~~ **Settled Nov 20:** version 2.0.0 in development is eligible for Runs on Atlassian, with inline styles and manual packaging.
+8. ~~That `npx forge eligibility` still passes with inline styles.~~ **Settled Nov 21:** version 2.0.0 in development is eligible for Runs on Atlassian, with inline styles and manual packaging.
 
 **After the owner sets up the agents (Nov 24):**
 

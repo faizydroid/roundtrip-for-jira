@@ -228,11 +228,11 @@ Each example works on the text in the editor. It returns the changes to make, or
 - **Pinned versions:** each action is pinned to the commit of its release, read on Nov 21, 2026:
   - `actions/checkout` v7.0.1;
   - `actions/setup-node` v7.1.0;
-  - `actions/configure-pages` v6.0.0;
   - `actions/upload-pages-artifact` v5.0.0;
   - `actions/deploy-pages` v5.0.1.
 - **The runner** is `ubuntu-24.04`.
-- **The first run needs the owner:** the repo's Pages source must be "GitHub Actions" before it, or `configure-pages` stops the job.
+- **Pages must be on before the first deploy:** the workflow doesn't use `actions/configure-pages`, so Pages is turned on once through GitHub's API (`POST /repos/{owner}/{repo}/pages` with `build_type: workflow`), when the repo is created. Without it, the deploy job fails.
+- **Checked before the first push (Nov 25):** the build job's steps ran in a fresh clone of the repo on this machine, and passed: 200 offline tests, and a build whose links point to the repo given by `GITHUB_REPOSITORY`.
 
 ### 11.3 The check before a push (`scripts/check-public.mjs`)
 
@@ -296,7 +296,7 @@ Every claim links to a record. Where something wasn't used, such as Kiro powers,
 ## 14. Points to verify
 
 1. That opening the REST URL in a signed-in browser shows the JSON (section 5). Atlassian's community says yes. It's to confirm on the demo site.
-2. That the GitHub Actions workflow builds and publishes on GitHub's runner. That needs the owner's repo, push and Pages setting.
+2. That the GitHub Actions workflow builds and publishes on GitHub's runner. Its steps passed in a fresh clone on Windows (section 11.2). GitHub's runner is Linux.
 3. That the published page passes the browser test at its public URL.
 
 ## 15. Known limits
