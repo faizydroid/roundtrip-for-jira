@@ -72,10 +72,11 @@ const envTracked = tracked.includes('.env');
 lines.push(`- .env: ${envIgnored ? 'ignored' : 'NOT ignored'}, ${envTracked ? 'TRACKED' : 'not tracked'}`);
 if (!envIgnored || envTracked) problems.push('.env must be gitignored and untracked');
 
-// Commit emails: counted and classified, never printed.
-const emails = [...new Set(git(['log', '--all', '--format=%ae%n%ce']).out)];
+// Commit emails on the branch that gets pushed: counted and classified, never printed.
+// Local backups, such as refs/original after a rewrite, aren't pushed, so they don't count here.
+const emails = [...new Set(git(['log', 'HEAD', '--format=%ae%n%ce']).out)];
 const noreply = emails.filter((email) => /@users\.noreply\.github\.com$/i.test(email)).length;
-lines.push(`- commit emails: ${emails.length} distinct (authors and committers), ${noreply} of them GitHub noreply addresses`);
+lines.push(`- commit emails on HEAD: ${emails.length} distinct (authors and committers), ${noreply} of them GitHub noreply addresses`);
 
 console.log('Checked before a push (scripts/check-public.mjs):');
 for (const line of lines) console.log(line);
