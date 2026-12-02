@@ -1,14 +1,19 @@
 # Kiroween 2026: drafts for the submission
 
-Drafts for the owner to edit and paste into Devpost: the description, the write-up on how Kiro was used, and a video script under 3 minutes. Written by Kiro on Nov 21, 2026 (playground spec, criterion 11.5). Every claim links to a record or a source. Where something wasn't used, the write-up says so. Numbers are as of Nov 21. Recheck them before submitting.
+Texts for the owner to paste into Devpost: the description, the write-up on how Kiro was used, the video, and the form's fields. Written by Kiro on Nov 21, 2026 (playground spec, criterion 11.5), and updated on Dec 3 after publishing. Every claim links to a record or a source. Where something wasn't used, the write-up says so.
 
-**Category:** Resurrection. **Due:** Fri Dec 4, 2:00 PM PT. **Plan:** record Sun Nov 29, submit Wed Dec 2.
+**Category:** Resurrection. **Due:** Fri Dec 4, 2:00 PM PT (Sat Dec 5, 3:30 AM IST).
+
+**Status, Dec 3:** the repo and the playground are public, and the video is recorded. Left for the owner: upload the video to YouTube, then fill in and submit the form (section 5).
+
+- **The playground:** <https://faizydroid.github.io/roundtrip-for-jira/>
+- **The repo:** <https://github.com/faizydroid/roundtrip-for-jira>
 
 ## 1. The description
 
 **Roundtrip for Jira: plain-text editing for Jira, back, without losing anything.**
 
-Jira Cloud used to let people write descriptions as plain text, in wiki markup. In 2020, Atlassian removed wiki markup from the new editor, and pointed people to Markdown typed into the rich editor instead ([Atlassian's announcement](https://community.developer.atlassian.com/t/jira-cloud-new-issue-view-editor-changes/29993)). Six years later, there's still no plain-text mode. The request for one, [JRACLOUD-72631](https://jira.atlassian.com/browse/JRACLOUD-72631), had 1,789 votes on Nov 18, 2026.
+Jira Cloud used to let people write descriptions as plain text, in wiki markup. In June 2019, Atlassian announced that it had removed wiki markup from the new editor, and pointed people to Markdown typed into the rich editor instead ([Atlassian's announcement](https://community.developer.atlassian.com/t/jira-cloud-new-issue-view-editor-changes/29993)). Seven years later, there's still no plain-text mode. The request for one, [JRACLOUD-72631](https://jira.atlassian.com/browse/JRACLOUD-72631), had 1,794 votes on Dec 3, 2026.
 
 Plain text matters more now, because AI agents edit Jira too, and they work in text. The catch is that a Jira description holds things plain text can't show: screenshots, panels, mentions, status lozenges. Convert to text and back, and something gets lost. On Nov 18, 2026, an edit through Atlassian's own MCP connector dropped a screenshot inside a list item, with no error, and Jira deleted the attachment ([the reproduction](evidence.md), [atlassian-mcp-server #311](https://github.com/atlassian/atlassian-mcp-server/issues/311)).
 
@@ -25,11 +30,12 @@ Roundtrip brings plain-text editing back, safely:
 **What's tested,** in the repo's check records ([core](checks/core-2026-11-19.md), [Forge app](checks/forge-app-2026-11-20.md), [playground](checks/playground-2026-11-21.md)):
 - 285 offline tests in four packages, including property-based tests that each run 2,000 generated cases;
 - 21 checks of the real dialog and the playground in Chromium, including an accessibility check with axe-core;
+- the playground's 14 browser checks again, against the published page;
 - a deploy and install of the Jira app on a demo site.
 
 The Jira app hasn't run against Jira yet, and the README says so.
 
-**Links:** the playground: `<the GitHub Pages URL>`. The code: `<the repo URL>`.
+**Links:** the playground: <https://faizydroid.github.io/roundtrip-for-jira/>. The code: <https://github.com/faizydroid/roundtrip-for-jira>.
 
 ## 2. How Kiro was used
 
@@ -99,6 +105,10 @@ Kiro built all of Roundtrip in the Kiro IDE, across three specs. The owner set t
 - **Slow inputs, a separate set of tests,** found a denial-of-service input: one edit kept the guard busy for 177.6 seconds. Now it's refused in under a millisecond.
 - **A mutation check broke the code nine ways on purpose.** Each breakage made at least one test fail.
 
+### The demo video
+
+- **Kiro recorded it too.** A Playwright script, [`demo.record.ts`](../playground/test/browser/demo.record.ts), drives the published page, adds the title cards and captions, and checks the length. It only clicks, types and scrolls: every verdict in the video comes from the page's own guard.
+
 ### Not used
 
 - Kiro powers;
@@ -106,13 +116,37 @@ Kiro built all of Roundtrip in the Kiro IDE, across three specs. The owner set t
 - custom agents in Kiro;
 - Kiro's CLI or web app.
 
-## 3. Video script (2:45)
+## 3. The video
+
+**Recorded:** `submission/roundtrip-demo.webm`, in the repo's folder on this machine. It isn't in the repo, because git ignores `submission/`.
+- **Format:** 2:41, 1280 by 720, WebM, with title cards and captions, and no voice. YouTube accepts WebM.
+- **Recorded** from the published page on Dec 3, 2026, by `demo.record.ts`.
+- **Upload it to YouTube as Public.** A title could be "Roundtrip for Jira: Kiroween 2026 demo".
+- **No third-party logos:** it shows only the playground and its own title cards. "Jira" and "Atlassian" appear as names in the text.
+
+| About | What it shows |
+|---|---|
+| 0:00 | Title card |
+| 0:05 | What died: wiki markup removed in 2019, and the request's votes |
+| 0:17 | Why now: the #311 reproduction |
+| 0:28 | The playground: the screenshot as a locked card |
+| 0:43 | An edit, the live verdict and the diff |
+| 0:55 | Save, then the ADF tab: only the edited line changed |
+| 1:06 | Remove a locked part: refused, with the reason and its code. Undo |
+| 1:33 | Everything at once: the chips, the tokens as text, and a copied locked part refused |
+| 2:01 | Paste your own, and the privacy note |
+| 2:14 | Built with Kiro |
+| 2:28 | Try it: the two links |
+
+To record it again: `PLAYGROUND_URL=https://faizydroid.github.io/roundtrip-for-jira/ npm --prefix playground run record:demo`.
+
+### A script for recording with your voice, if you'd rather
 
 Record in a browser at 1280 by 800, with the playground's public URL. Each scene says what to show, then what to say.
 
 | Time | Show | Say |
 |---|---|---|
-| 0:00–0:15 | JRACLOUD-72631 with its vote count, then Atlassian's 2020 post about removing wiki markup | "Jira Cloud took away plain-text editing in 2020. Almost 1,800 people are still asking for it back." |
+| 0:00–0:15 | JRACLOUD-72631 with its vote count, then Atlassian's 2019 post about removing wiki markup | "Jira Cloud took away plain-text editing in 2019. Almost 1,800 people are still asking for it back." |
 | 0:15–0:35 | `docs/evidence.md`: step C, and the empty attachment list | "And now AI agents edit Jira in text. When we tested Atlassian's own connector, an agent's edit dropped an image from a list, and Jira deleted the file." |
 | 0:35–1:05 | The playground: the #311 sample, the locked screenshot card, then typing at the end of step 3. The verdict turns to Ready to save | "Roundtrip brings plain text back, safely. Anything text can't show is locked. You can edit everything else, and the guard checks every change as you type." |
 | 1:05–1:30 | Save, then the ADF tab: only the edited line changed | "This is what Jira would get. Only my line changed. The screenshot's JSON is exactly what it was." |
@@ -121,7 +155,7 @@ Record in a browser at 1280 by 800, with the playground's public URL. Each scene
 | 2:15–2:35 | The repo's `.kiro` folder: the three specs, the steering, the hook, and a property test failing, then passing | "Kiro built it from three specs, with steering rules and a hook that runs the tests after every task. Property tests on thousands of generated documents caught what example tests missed." |
 | 2:35–2:45 | The playground, then the README's test table | "Roundtrip for Jira. Plain text is back, and nothing gets lost." |
 
-If the Jira app works on the demo site by Nov 29, replace 1:55–2:15 with "Edit as Markdown" on the real issue with a pasted screenshot. Keep the same lines about the guard.
+If the Jira app works on the demo site before you record, replace 1:55–2:15 with "Edit as Markdown" on the real issue with a pasted screenshot. Keep the same lines about the guard.
 
 **Before recording:**
 - The video may not show third-party trademarks without permission (Kiroween's rules). Showing Jira's public tracker and Atlassian's post is a judgment call for the owner. The narration can carry the facts instead.
@@ -129,8 +163,27 @@ If the Jira app works on the demo site by Nov 29, replace 1:55–2:15 with "Edit
 
 ## 4. Before submitting
 
-- [ ] The repo is public, with the MIT license shown in GitHub's About section, and `/.kiro` at the root.
-- [ ] The playground is live at its GitHub Pages URL, and the browser test passed against it (the playground's task 9).
-- [ ] The README and this file have the real URLs, in place of the placeholders.
-- [ ] The video is on YouTube, public, and under 3 minutes.
-- [ ] The Devpost form: Resurrection; the description and the write-up from this file; the repo and playground URLs; the video.
+- [x] The repo is public, with the MIT license shown in GitHub's About section, and `/.kiro` at the root.
+- [x] The playground is live, and the browser test passed against it (the playground's task 9).
+- [x] The README and this file have the real URLs.
+- [x] The video is recorded, at 2:41.
+- [ ] **(owner)** Upload `submission/roundtrip-demo.webm` to YouTube as Public, and copy its link.
+- [ ] **(owner)** Fill in the Devpost form (section 5), and submit by Fri Dec 4, 2:00 PM PT.
+
+## 5. The Devpost form
+
+Kiroween's rules ask for the repo, the app's URL, a description, the video and a write-up on Kiro. The form's own field names may differ from these.
+
+| Field | What to enter |
+|---|---|
+| Project name | Roundtrip for Jira |
+| Elevator pitch (the short tagline) | Edit Jira descriptions as plain Markdown, by hand or with an AI agent, without losing images, panels or mentions. A guard refuses any save that would drop something. |
+| The project's story | Section 1 |
+| Built with | TypeScript, React, CodeMirror, Vite, Node.js, Atlassian Forge, Kiro, fast-check, Playwright, GitHub Pages |
+| Try it out | <https://faizydroid.github.io/roundtrip-for-jira/>, <https://github.com/faizydroid/roundtrip-for-jira> |
+| Video | The YouTube link |
+| Image gallery | `submission/gallery-1-locked.png` to `gallery-6-dark.png`, 1200 by 800 (3:2) |
+| Category | Resurrection |
+| Public GitHub repo | <https://github.com/faizydroid/roundtrip-for-jira> |
+| URL to the working app | <https://faizydroid.github.io/roundtrip-for-jira/>. No login is needed, so there are no credentials to give |
+| How Kiro was used | Section 2 |

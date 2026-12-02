@@ -296,8 +296,8 @@ Every claim links to a record. Where something wasn't used, such as Kiro powers,
 ## 14. Points to verify
 
 1. That opening the REST URL in a signed-in browser shows the JSON (section 5). Atlassian's community says yes. It's to confirm on the demo site.
-2. That the GitHub Actions workflow builds and publishes on GitHub's runner. Its steps passed in a fresh clone on Windows (section 11.2). GitHub's runner is Linux.
-3. That the published page passes the browser test at its public URL.
+2. ~~That the GitHub Actions workflow builds and publishes on GitHub's runner.~~ **Settled Dec 3:** the first push's run passed on `ubuntu-24.04`, with a 36 s build and a 13 s deploy.
+3. ~~That the published page passes the browser test at its public URL.~~ **Settled Dec 3:** all 14 checks passed against <https://faizydroid.github.io/roundtrip-for-jira/>.
 
 ## 15. Known limits
 

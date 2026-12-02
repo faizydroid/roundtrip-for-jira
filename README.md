@@ -4,13 +4,13 @@ Edit a Jira issue description as plain Markdown, by hand or with an AI agent, wi
 
 **Status:** in development (November 2026), for Atlassian Codegeist 2026 and Kiroween 2026. Built with [Kiro](https://kiro.dev).
 - **The Forge app** is tested offline and in a browser, and deployed to a development environment on its owner's demo site. It hasn't been tried on Jira yet.
-- **The playground**, a web page that runs the same guard and editor with no Atlassian account, is built and tested in a browser. It isn't published yet.
+- **The playground**, a web page that runs the same guard and editor with no Atlassian account, is published at [faizydroid.github.io/roundtrip-for-jira](https://faizydroid.github.io/roundtrip-for-jira/). Its browser test passes there.
 
 See [What was tested](#what-was-tested).
 
 ## Why
 
-- Jira Cloud has no plain-text editor. In 2020, Atlassian removed wiki markup from its new editor, in favor of Markdown typed into the rich editor ([Atlassian](https://community.developer.atlassian.com/t/jira-cloud-new-issue-view-editor-changes/29993)). The request for a plain-text Markdown editor, [JRACLOUD-72631](https://jira.atlassian.com/browse/JRACLOUD-72631), has 1,789 votes.
+- Jira Cloud has no plain-text editor. In June 2019, Atlassian announced that it had removed wiki markup from its new editor, in favor of Markdown typed into the rich editor ([Atlassian](https://community.developer.atlassian.com/t/jira-cloud-new-issue-view-editor-changes/29993)). The request for a plain-text Markdown editor, [JRACLOUD-72631](https://jira.atlassian.com/browse/JRACLOUD-72631), had 1,794 votes on Dec 3, 2026.
 - AI agents edit Jira all day. Atlassian's Rovo MCP server handles more than 5 million tool calls a day, and nearly a third of them are writes ([Atlassian](https://www.atlassian.com/blog/jira/mcp-enhancements)).
 - Those edits can lose content without any warning. [docs/evidence.md](docs/evidence.md) shows a reproduction with Atlassian's own MCP connector: an image inside a list item was dropped, and Jira deleted the attachment.
 
@@ -36,7 +36,9 @@ Every save writes Jira's own format (ADF) through Jira's REST API, as the user. 
 
 ## Try the playground
 
-> The playground's address will be here once it's published on GitHub Pages. Until then, build and open it locally: see [Build and test](#build-and-test).
+**Open it at [faizydroid.github.io/roundtrip-for-jira](https://faizydroid.github.io/roundtrip-for-jira/).** It needs no account.
+
+![The playground after a save: the ADF tab shows that only the edited line changed, and the screenshot's locked card is kept](docs/images/playground-saved.png)
 
 1. The page opens on the case that Atlassian's MCP connector gets wrong: a screenshot under step 2 of a list. It shows as a locked card.
 2. Edit the text. The verdict on the right updates as you type, as in Jira.
@@ -91,7 +93,7 @@ Saves stay in the page. Nothing is sent to Jira or anywhere else: the page's con
 | The real dialog in a browser | 7 checks in Chromium, with a fake Forge bridge and the in-memory Jira | All pass | [docs/checks/forge-app-2026-11-20.md](docs/checks/forge-app-2026-11-20.md) |
 | The playground's logic | 107 tests, including every example edit on every sample, checked against the guard | All pass | [docs/checks/playground-2026-11-21.md](docs/checks/playground-2026-11-21.md) |
 | The playground in a browser | 14 checks in Chromium, served from a sub-path as on GitHub Pages: every sample, a save, refusals, pasting, the keyboard alone, a phone-sized window, no outside requests, and axe-core in both themes | All pass | same |
-| **The published playground** | **Not yet.** It needs the public repo | | same |
+| The published playground | The same 14 checks, run against [the public page](https://faizydroid.github.io/roundtrip-for-jira/) | All pass, and every request stays on the page's own origin | same |
 | The Forge deploy | `forge lint`, a deploy to development, an install on the owner's demo site, and `forge eligibility` | All pass. Eligible for Runs on Atlassian | same |
 | **On a real Jira site** | **Not yet.** No function has run on Jira | | same |
 
@@ -119,7 +121,9 @@ npm --prefix playground run build    # builds the core library, then the page in
 npm --prefix playground run preview  # serves it at http://localhost:4173
 ```
 
-`.github/workflows/pages.yml` builds and tests the same way on GitHub, and publishes `playground/dist` to GitHub Pages. Before the repo goes public, `npm run check:public` looks for secrets in every commit and checks Kiroween's rules.
+`.github/workflows/pages.yml` builds and tests the same way on GitHub, and publishes `playground/dist` to GitHub Pages on each push to `main`. Before a push, `npm run check:public` looks for secrets in every commit and checks Kiroween's rules.
+
+`PLAYGROUND_URL=<a published page> npm --prefix playground run test:browser` runs the browser test against a published page. `npm --prefix playground run record:demo`, with the same variable, records the captioned demo video and the screenshots into `submission/`, which git ignores.
 
 The Forge CLI is pinned to 14.2.0 and runs from the repo, as `npm --prefix app run forge -- <command>`. `npm --prefix app run deploy` builds the core library, the dialog and the functions' bundle, then deploys to development. The app bundles its own functions with Rolldown, and Forge uploads that bundle as is ([why](.kiro/specs/forge-app/design.md#10-packaging-and-dependencies)).
 

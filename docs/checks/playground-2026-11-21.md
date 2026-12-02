@@ -1,6 +1,6 @@
 # Check record: the playground, Nov 21, 2026
 
-What ran against `playground/` and the editor's new `applyChanges`, what it showed, and what it didn't. Written for `.kiro/specs/playground/` task 10. **The page is built and tested locally, but not published yet:** that needs the owner's public GitHub repo. The section "Not done yet" lists what's left.
+What ran against `playground/` and the editor's new `applyChanges`, what it showed, and what it didn't. Written for `.kiro/specs/playground/` task 10. **The page is published at <https://faizydroid.github.io/roundtrip-for-jira/>, and its browser test passes there** (section "Published, Dec 3, 2026"). The section "Not done yet" lists what's left.
 
 ## Setup
 
@@ -78,21 +78,45 @@ The built page, served from `/roundtrip/` on a local port, as GitHub Pages serve
 
 It has to run again right before the push, on the final history.
 
+## Published, Dec 3, 2026
+
+The owner asked for the rest to be done on Dec 2. This section is task 9.
+
+**Before the first push,** all 13 commits were rewritten with `git filter-branch`, after a backup to a bundle file outside the repo:
+- the author and committer email became GitHub's noreply address for the owner's account, so no personal address is public;
+- `.kiro/steering/tech.md` lost a local folder path in its rule about Foundry's `forge`. The rule itself stays.
+
+Each new commit was compared with the one it replaced. The only changed file is `tech.md`, and the dates, names and messages are the same. Then `npm run check:public` passed: no secret in 13 commits, and one commit email, the noreply one.
+
+| Step | Result |
+|---|---|
+| The repo | Public at <https://github.com/faizydroid/roundtrip-for-jira>. GitHub detects the MIT license and shows it in the About section. `.kiro` is at the root, with `hooks`, `skills`, `specs` and `steering` |
+| Pages | Turned on through GitHub's API, with GitHub Actions as the source |
+| The workflow's first run (46941341337) | Passed on GitHub's `ubuntu-24.04` runner. The build job, with the offline tests at 200 cases per property, took 36 s, and the deploy job 13 s |
+| The page | <https://faizydroid.github.io/roundtrip-for-jira/> answers with HTTP 200 and the content security policy. Its script is served gzipped |
+| The browser test, against the public page | **All 14 checks passed.** All 70 requests went to `https://faizydroid.github.io`. axe-core found no problems in any of its 5 runs. Near Jira's size limit: 5.7 ms per keystroke, and 318 ms from the last keystroke to the verdict |
+| Time to open, over the internet | 467 to 1,865 ms over 14 page loads, from navigation to the first verdict. The two slowest were the first two, before the browser cached anything |
+
+**The demo video,** for the submission (`docs/kiroween.md`, section 3):
+- `test/browser/demo.record.ts` recorded it from the public page: 2:41, 1280 by 720, WebM, with title cards and captions, and no voice.
+- Its frames were checked at 12 moments in Chromium, which also read its length.
+- **The first cut ran 2:56,** too close to Kiroween's 3 minutes. The encoded video runs about 6% longer than the script's own clock (175.7 s for 165.9 s). The second cut drops one example and shortens some pauses, and the script now refuses a clock over 160 s.
+- It also saved six screenshots for Devpost's image gallery. Both the video and the screenshots are in `submission/`, which git ignores.
+
+**A wrong year, fixed:** the README and the Kiroween texts said Atlassian removed wiki markup in 2020. Atlassian's announcement is dated Jun 20, 2019 (the forum's own data for that post).
+
 ## Not done yet
 
 | What | Blocked by | Steps |
 |---|---|---|
-| Publishing (task 9) | The owner's GitHub repo | **Owner:** create the public repo, empty; decide the commit email; approve adding the remote and pushing `main`; set Settings, Pages, Source to "GitHub Actions". Then `.github/workflows/pages.yml` builds, tests and publishes |
-| The browser test against the public URL (10.5) | Publishing | `PLAYGROUND_URL=<the URL> npm --prefix playground run test:browser`, then the results here |
-| The README's and `docs/kiroween.md`'s URLs | Publishing | Replace the placeholders |
+| The video on YouTube, and the Devpost form | The owner's accounts | **Owner:** upload `submission/roundtrip-demo.webm` as Public, then fill in the form from `docs/kiroween.md`, section 5 |
 | Copying a description's JSON from Jira, as the paste panel says | A signed-in browser on a Jira site | Open `/rest/api/3/issue/<key>?fields=description` on the demo site, and paste the page into the playground |
 
 ## What this does not show
 
-- **The workflow hasn't run.** `.github/workflows/pages.yml` is written, with each action pinned to its release's commit, but GitHub hasn't run it yet.
 - **One browser.** Chromium only, at three window sizes. Not Firefox or Safari, which Playwright doesn't have on this machine.
 - **The example edits were checked on the 13 samples,** not on any description someone might paste. On a pasted one, the guard still decides each verdict, so an example could be refused where its group says it saves.
 - **The steps for copying JSON from Jira** rely on reports in Atlassian's community that a signed-in browser shows the REST API's JSON. They weren't tried here.
 - **"Nothing leaves the page"** covers the page's own requests. GitHub serves the page, and may log visits, as for any GitHub Pages site.
 - **Accessibility** was checked with axe-core and the keyboard. No screen reader was used, and axe can't judge everything.
-- **Timings** are from a local server on this machine, not over the internet.
+- **Timings** are from this machine, first on a local server and then over its internet connection. Other machines and networks will differ.

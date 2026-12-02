@@ -34,11 +34,15 @@ Each task names the design sections and requirements it serves. The owner approv
   - The README's playground section, build steps and test table. `docs/kiroween.md` with the description, the write-up on how Kiro was used, and a video script under 3 minutes. The URLs are placeholders until task 9.
   - _Design 13. Requirements 11.4, 11.5_
 
-- [ ] 9. Publish, and check the public page
-  - **(owner)** Create the public repo, decide the commit email, approve the remote and the push, and set the Pages source to "GitHub Actions".
-  - Then run `npm run check:public` again, push, run the browser test against the public URL, and put the URLs in the README and `docs/kiroween.md`.
+- [x] 9. Publish, and check the public page
+  - The owner said to go ahead on Dec 2, with the least revealing options **(owner)**. The commits were rewritten to GitHub's noreply address, without the local path in `tech.md`. Then `npm run check:public` passed.
+  - The repo is public at <https://github.com/faizydroid/roundtrip-for-jira>, Pages is on, and the workflow passed. The browser test passed against <https://faizydroid.github.io/roundtrip-for-jira/>. The URLs are in the README and `docs/kiroween.md`.
   - _Design 11.2, 14. Requirements 10.5, 11_
 
-- [ ] 10. The check record
-  - Written, with everything that ran locally: `docs/checks/playground-2026-11-21.md`. It stays open until task 9's public run.
+- [x] 10. The check record
+  - `docs/checks/playground-2026-11-21.md`, with the local runs and the public one.
   - _Requirements 10.5_
+
+- [x] 11. The demo video
+  - Added on Dec 2, when the owner asked for what was left. `test/browser/demo.record.ts` records a captioned video of the published page, under 3 minutes, and screenshots for Devpost's image gallery. Both go into `submission/`, which git ignores. The browser test and the recorder share `test/browser/chromium.ts`.
+  - _Requirements 11.5_
