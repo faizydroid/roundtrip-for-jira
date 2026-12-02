@@ -15,7 +15,8 @@
     "build": "npm run build:core && vite build",
     "dev": "vite",
     "preview": "vite preview",
-    "test:browser": "node test/browser/playground.smoke.ts"
+    "test:browser": "node test/browser/playground.smoke.ts",
+    "record:demo": "node test/browser/demo.record.ts"
   },
   "dependencies": {
     "@roundtrip/core": "file:../core",

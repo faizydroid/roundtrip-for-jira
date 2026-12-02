@@ -7,9 +7,8 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { homedir } from 'node:os';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import axe from 'axe-core';
@@ -18,6 +17,7 @@ import { samples, type Doc } from '@roundtrip/core';
 import { ISSUE_311, JRACLOUD_72631 } from '../../src/content.ts';
 import { EXAMPLES } from '../../src/examples.ts';
 import { CONTENT_SECURITY_POLICY } from '../../src/policy.ts';
+import { findChromium } from './chromium.ts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const dist = join(root, '.smoke-dist');
@@ -25,22 +25,6 @@ const shots = process.env['SMOKE_SHOTS'];
 const publicUrl = process.env['PLAYGROUND_URL'];
 const TEST_REPO = 'https://github.com/example-owner/roundtrip';
 const MEDIA_ID = '00000000-0000-4000-8000-00000000a001';
-
-function findChromium(): string {
-  if (process.env['CHROMIUM_PATH']) return process.env['CHROMIUM_PATH'];
-  const base = process.env['LOCALAPPDATA'] ? join(process.env['LOCALAPPDATA'], 'ms-playwright') : join(homedir(), '.cache', 'ms-playwright');
-  const dirs = existsSync(base)
-    ? readdirSync(base)
-        .filter((d) => /^chromium-\d+$/.test(d))
-        .sort((a, b) => Number(b.split('-')[1]) - Number(a.split('-')[1]))
-    : [];
-  for (const dir of dirs) {
-    for (const exe of [join(base, dir, 'chrome-win64', 'chrome.exe'), join(base, dir, 'chrome-linux', 'chrome'), join(base, dir, 'chrome-linux64', 'chrome')]) {
-      if (existsSync(exe)) return exe;
-    }
-  }
-  throw new Error('No Chromium found. Set CHROMIUM_PATH.');
-}
 
 const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
 

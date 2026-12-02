@@ -9,3 +9,5 @@ coverage/
 *.log
 .DS_Store
 Thumbs.db
+# The demo video and the gallery screenshots, for uploading (playground/test/browser/demo.record.ts)
+submission/
