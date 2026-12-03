@@ -1,10 +1,10 @@
 # Kiroween 2026: drafts for the submission
 
-Texts for the owner to paste into Devpost: the description, the write-up on how Kiro was used, the video, and the form's fields. Written by Kiro on Nov 21, 2026 (playground spec, criterion 11.5), and updated on Dec 3 after publishing. Every claim links to a record or a source. Where something wasn't used, the write-up says so.
+Texts for the owner to paste into Devpost: the description, the write-up on how Kiro was used, the video, and the form's fields. Written by Kiro on Nov 21, 2026 (playground spec, criterion 11.5), and updated on Dec 3 after publishing and again for the narrated video. Every claim links to a record or a source. Where something wasn't used, the write-up says so.
 
 **Category:** Resurrection. **Due:** Fri Dec 4, 2:00 PM PT (Sat Dec 5, 3:30 AM IST).
 
-**Status, Dec 3:** the repo and the playground are public, and the video is recorded. Left for the owner: upload the video to YouTube, then fill in and submit the form (section 5).
+**Status, Dec 3:** the repo and the playground are public. The narrated video is rendered with a draft voice, and the ElevenLabs voice needs an API key (section 3). Left for the owner: the key, uploading the video to YouTube, and the form (section 5).
 
 - **The playground:** <https://faizydroid.github.io/roundtrip-for-jira/>
 - **The repo:** <https://github.com/faizydroid/roundtrip-for-jira>
@@ -107,67 +107,60 @@ Kiro built all of Roundtrip in the Kiro IDE, across three specs. The owner set t
 
 ### The demo video
 
-- **Kiro recorded it too.** A Playwright script, [`demo.record.ts`](../playground/test/browser/demo.record.ts), drives the published page, adds the title cards and captions, and checks the length. It only clicks, types and scrolls: every verdict in the video comes from the page's own guard.
+- **Kiro made the narrated video in [`video/`](../video/).**
+  - `capture.ts` screenshots the published playground in each state the video shows. It only clicks, types and scrolls, so every verdict on screen comes from the page's own guard.
+  - The motion graphics are an HTML page, `video/comp/`, where every frame is a function of time. `render.ts` draws the frames in Chromium and encodes them with ffmpeg.
+  - The narration drives the timing: each zoom, ring and callout starts at the moment its phrase is spoken.
+  - The music and sound effects are synthesized in `sound.ts`, so no outside audio is used.
+- **Kiro reviewed each render** in stills and contact sheets, and fixed what it found, such as zooms that cut lines of text, a ring that never showed, and a QR code that was on screen for half a second ([video check record](checks/video-2026-12-03.md)).
+- **The first, silent video** came from a Playwright script, [`demo.record.ts`](../playground/test/browser/demo.record.ts), that drives the published page and adds title cards and captions.
+
+### Powers
+
+- **The ElevenLabs power.** Kiro used its voice-settings guide to choose the narration's settings, its starting point for narration: stability 0.7, similarity 0.5, no added style. Kiro also checked the narration script's API calls against ElevenLabs' documentation.
 
 ### Not used
 
-- Kiro powers;
 - Kiro Crew;
 - custom agents in Kiro;
 - Kiro's CLI or web app.
 
 ## 3. The video
 
-**Recorded:** `submission/roundtrip-demo.webm`, in the repo's folder on this machine. It isn't in the repo, because git ignores `submission/`.
-- **Format:** 2:41, 1280 by 720, WebM, with title cards and captions, and no voice. YouTube accepts WebM.
-- **Recorded** from the published page on Dec 3, 2026, by `demo.record.ts`.
-- **Upload it to YouTube as Public.** A title could be "Roundtrip for Jira: Kiroween 2026 demo".
-- **No third-party logos:** it shows only the playground and its own title cards. "Jira" and "Atlassian" appear as names in the text.
+**Rendered:** `submission/roundtrip-demo.mp4`, with its captions in `submission/roundtrip-demo.srt`, in the repo's folder on this machine. Git ignores `submission/`.
+- **Format:** 2:19, 1920 by 1080, 30 fps, H.264 and AAC. Narrated, with music and sound effects, at -16 LUFS ([video check record](checks/video-2026-12-03.md)).
+- **The voice is a draft for now:** Windows' own voice, and the end card says "Draft voice: Windows". With an ElevenLabs key in `.env`, Kiro makes the real narration and renders the final video into the same two files. The times below will move a little.
+- **Upload it to YouTube as Public,** and add the SRT file as its subtitles, with timing. A title could be "Roundtrip for Jira: Kiroween 2026 demo".
+- **If the ElevenLabs key is on the free plan,** ElevenLabs allows only non-commercial use, and asks for "elevenlabs.io" in the title of what you publish ([ElevenLabs' help center](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform)). Then the title could be "Roundtrip for Jira: Kiroween 2026 demo (voice: elevenlabs.io)". Paid plans include a commercial license. Whether a prize entry counts as commercial use is the owner's call.
+- **No third-party logos:** it shows the playground, its own graphics, and an illustration of the #311 test. "Jira" and "Atlassian" appear as names in the text.
+- **Watch it once with sound before uploading.** Kiro checked the sound by measurement only.
 
 | About | What it shows |
 |---|---|
-| 0:00 | Title card |
-| 0:05 | What died: wiki markup removed in 2019, and the request's votes |
-| 0:17 | Why now: the #311 reproduction |
-| 0:28 | The playground: the screenshot as a locked card |
-| 0:43 | An edit, the live verdict and the diff |
-| 0:55 | Save, then the ADF tab: only the edited line changed |
-| 1:06 | Remove a locked part: refused, with the reason and its code. Undo |
-| 1:33 | Everything at once: the chips, the tokens as text, and a copied locked part refused |
-| 2:01 | Paste your own, and the privacy note |
-| 2:14 | Built with Kiro |
-| 2:28 | Try it: the two links |
+| 0:00 | What died: wiki markup, dropped in 2019, and the request's 1,794 votes |
+| 0:12 | Why now: an illustration of the #311 test, where an image is dropped and Jira deletes the attachment |
+| 0:31 | Roundtrip for Jira: by hand or with an AI agent |
+| 0:42 | The playground: the screenshot as a locked card |
+| 0:51 | Typing, the live verdict and the diff |
+| 1:00 | Save, then the ADF tab: only the edited line changed |
+| 1:11 | Remove a locked part, as a careless agent might: refused, with the reason. Undo |
+| 1:24 | Everything at once: ten locked parts in one description, then the tokens as text |
+| 1:37 | The Forge app: Edit as Markdown, two MCP tools, the skill and the Rovo agent |
+| 1:50 | Built with Kiro: three specs, steering, the hook, 285 tests and the property tests |
+| 2:05 | Try it in your browser: the address and a QR code |
+| 2:11 | End card |
 
-To record it again: `PLAYGROUND_URL=https://faizydroid.github.io/roundtrip-for-jira/ npm --prefix playground run record:demo`.
-
-### A script for recording with your voice, if you'd rather
-
-Record in a browser at 1280 by 800, with the playground's public URL. Each scene says what to show, then what to say.
-
-| Time | Show | Say |
-|---|---|---|
-| 0:00–0:15 | JRACLOUD-72631 with its vote count, then Atlassian's 2019 post about removing wiki markup | "Jira Cloud took away plain-text editing in 2019. Almost 1,800 people are still asking for it back." |
-| 0:15–0:35 | `docs/evidence.md`: step C, and the empty attachment list | "And now AI agents edit Jira in text. When we tested Atlassian's own connector, an agent's edit dropped an image from a list, and Jira deleted the file." |
-| 0:35–1:05 | The playground: the #311 sample, the locked screenshot card, then typing at the end of step 3. The verdict turns to Ready to save | "Roundtrip brings plain text back, safely. Anything text can't show is locked. You can edit everything else, and the guard checks every change as you type." |
-| 1:05–1:30 | Save, then the ADF tab: only the edited line changed | "This is what Jira would get. Only my line changed. The screenshot's JSON is exactly what it was." |
-| 1:30–1:55 | Try an example: "Remove a locked part". The refusal and its reason. Undo | "An agent's rewrite can drop the screenshot. Roundtrip refuses the save, and says exactly why." |
-| 1:55–2:15 | Paste your own: a description's JSON from Jira's REST API. Then the page's note that nothing leaves the browser | "Try it on your own description. It stays in your browser. The page can't connect anywhere." |
-| 2:15–2:35 | The repo's `.kiro` folder: the three specs, the steering, the hook, and a property test failing, then passing | "Kiro built it from three specs, with steering rules and a hook that runs the tests after every task. Property tests on thousands of generated documents caught what example tests missed." |
-| 2:35–2:45 | The playground, then the README's test table | "Roundtrip for Jira. Plain text is back, and nothing gets lost." |
-
-If the Jira app works on the demo site before you record, replace 1:55–2:15 with "Edit as Markdown" on the real issue with a pasted screenshot. Keep the same lines about the guard.
-
-**Before recording:**
-- The video may not show third-party trademarks without permission (Kiroween's rules). Showing Jira's public tracker and Atlassian's post is a judgment call for the owner. The narration can carry the facts instead.
-- No API tokens, emails or site addresses on screen.
+To build it again, see the README's commands for the narrated demo video. The first, silent video is still in `submission/roundtrip-demo.webm` (2:41, 1280 by 720), made by `PLAYGROUND_URL=https://faizydroid.github.io/roundtrip-for-jira/ npm --prefix playground run record:demo`.
 
 ## 4. Before submitting
 
 - [x] The repo is public, with the MIT license shown in GitHub's About section, and `/.kiro` at the root.
 - [x] The playground is live, and the browser test passed against it (the playground's task 9).
 - [x] The README and this file have the real URLs.
-- [x] The video is recorded, at 2:41.
-- [ ] **(owner)** Upload `submission/roundtrip-demo.webm` to YouTube as Public, and copy its link.
+- [x] The narrated video is rendered, at 2:19, with captions, in a draft voice.
+- [ ] **(owner)** For the ElevenLabs voice, add `ELEVENLABS_API_KEY=` and the key to `.env` (`.env.example` shows where), and ask Kiro to continue. Kiro then makes the narration, checks the timing again, and renders the final video. Without a key, the draft-voice video is ready to upload as it is.
+- [ ] **(owner)** Watch the video once with sound.
+- [ ] **(owner)** Upload `submission/roundtrip-demo.mp4` to YouTube as Public, with `submission/roundtrip-demo.srt` as its subtitles, and copy its link.
 - [ ] **(owner)** Fill in the Devpost form (section 5), and submit by Fri Dec 4, 2:00 PM PT.
 
 ## 5. The Devpost form

@@ -11,3 +11,5 @@ coverage/
 Thumbs.db
 # The demo video and the gallery screenshots, for uploading (playground/test/browser/demo.record.ts)
 submission/
+# The narrated video's screenshots, narration, frames and renders (video/scripts/)
+video/out/

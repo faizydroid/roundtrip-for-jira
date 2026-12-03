@@ -123,7 +123,19 @@ npm --prefix playground run preview  # serves it at http://localhost:4173
 
 `.github/workflows/pages.yml` builds and tests the same way on GitHub, and publishes `playground/dist` to GitHub Pages on each push to `main`. Before a push, `npm run check:public` looks for secrets in every commit and checks Kiroween's rules.
 
-`PLAYGROUND_URL=<a published page> npm --prefix playground run test:browser` runs the browser test against a published page. `npm --prefix playground run record:demo`, with the same variable, records the captioned demo video and the screenshots into `submission/`, which git ignores.
+`PLAYGROUND_URL=<a published page> npm --prefix playground run test:browser` runs the browser test against a published page. `npm --prefix playground run record:demo`, with the same variable, records the first, silent demo video and the gallery screenshots into `submission/`, which git ignores.
+
+The narrated demo video is made in `video/`, with a Chromium that Playwright installed and ffmpeg on the PATH:
+
+```
+npm --prefix video install
+npm --prefix video run capture            # screenshots of the published playground (PLAYGROUND_URL overrides it)
+npm --prefix video run voice              # the narration from ElevenLabs, with ELEVENLABS_API_KEY in .env
+npm --prefix video run voice:draft        # or a draft narration with Windows' own voice
+npm --prefix video run render -- --final  # the MP4 and its captions (SRT) into submission/
+```
+
+The video's frames are drawn by `video/comp/`, an HTML page that is a pure function of time, and its music and sound effects are made by `video/scripts/sound.ts`. Every verdict on screen is a screenshot of the published page's own guard. The last render's checks are in the [video check record](docs/checks/video-2026-12-03.md).
 
 The Forge CLI is pinned to 14.2.0 and runs from the repo, as `npm --prefix app run forge -- <command>`. `npm --prefix app run deploy` builds the core library, the dialog and the functions' bundle, then deploys to development. The app bundles its own functions with Rolldown, and Forge uploads that bundle as is ([why](.kiro/specs/forge-app/design.md#10-packaging-and-dependencies)).
 

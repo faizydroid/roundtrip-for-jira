@@ -1,0 +1,24 @@
+{
+  "name": "@roundtrip/video",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Kiroween demo video for Roundtrip for Jira: motion graphics in HTML, screenshots of the published playground, and narration, rendered frame by frame with Chromium and ffmpeg.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.comp.json --noEmit",
+    "capture": "node scripts/capture.ts",
+    "voice": "node --env-file-if-exists=../.env scripts/voice.ts",
+    "voice:draft": "node scripts/voice.ts --draft",
+    "render": "node scripts/render.ts"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "playwright-core": "1.65.1",
+    "qrcode-generator": "2.0.4",
+    "typescript": "5.9.3"
+  }
+}
