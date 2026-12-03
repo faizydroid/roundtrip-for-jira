@@ -13,3 +13,5 @@ Thumbs.db
 submission/
 # The narrated video's screenshots, narration, frames and renders (video/scripts/)
 video/out/
+# Python's bytecode cache, from the Kokoro voice script (video/scripts/kokoro_voice.py)
+__pycache__/

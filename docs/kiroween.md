@@ -4,7 +4,7 @@ Texts for the owner to paste into Devpost: the description, the write-up on how 
 
 **Category:** Resurrection. **Due:** Fri Dec 4, 2:00 PM PT (Sat Dec 5, 3:30 AM IST).
 
-**Status, Dec 3:** the repo and the playground are public. The narrated video is rendered with a draft voice, and the ElevenLabs voice needs an API key (section 3). Left for the owner: the key, uploading the video to YouTube, and the form (section 5).
+**Status, Dec 3:** the repo and the playground are public, and the narrated video is rendered (section 3). Left for the owner: watching it once with sound, uploading it to YouTube, and the form (section 5).
 
 - **The playground:** <https://faizydroid.github.io/roundtrip-for-jira/>
 - **The repo:** <https://github.com/faizydroid/roundtrip-for-jira>
@@ -110,14 +110,15 @@ Kiro built all of Roundtrip in the Kiro IDE, across three specs. The owner set t
 - **Kiro made the narrated video in [`video/`](../video/).**
   - `capture.ts` screenshots the published playground in each state the video shows. It only clicks, types and scrolls, so every verdict on screen comes from the page's own guard.
   - The motion graphics are an HTML page, `video/comp/`, where every frame is a function of time. `render.ts` draws the frames in Chromium and encodes them with ffmpeg.
-  - The narration drives the timing: each zoom, ring and callout starts at the moment its phrase is spoken.
+  - The narration is read by [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), an open-weight voice model (Apache 2.0) that runs on this machine, with no account. Kiro checked how it says each name from its phonemes, and fixed "Kiro" and "Jira".
+  - The narration drives the timing: Kokoro gives each word's start and end, and each zoom, ring and callout starts at the moment its phrase is spoken.
   - The music and sound effects are synthesized in `sound.ts`, so no outside audio is used.
 - **Kiro reviewed each render** in stills and contact sheets, and fixed what it found, such as zooms that cut lines of text, a ring that never showed, and a QR code that was on screen for half a second ([video check record](checks/video-2026-12-03.md)).
 - **The first, silent video** came from a Playwright script, [`demo.record.ts`](../playground/test/browser/demo.record.ts), that drives the published page and adds title cards and captions.
 
 ### Powers
 
-- **The ElevenLabs power.** Kiro used its voice-settings guide to choose the narration's settings, its starting point for narration: stability 0.7, similarity 0.5, no added style. Kiro also checked the narration script's API calls against ElevenLabs' documentation.
+- **The ElevenLabs power.** Kiro used its voice-settings guide for the video's ElevenLabs option, with the guide's starting point for narration: stability 0.7, similarity 0.5, no added style. It also checked that option's API calls against ElevenLabs' documentation. The video itself doesn't use ElevenLabs: there was no API key, so its voice is Kokoro's.
 
 ### Not used
 
@@ -128,27 +129,27 @@ Kiro built all of Roundtrip in the Kiro IDE, across three specs. The owner set t
 ## 3. The video
 
 **Rendered:** `submission/roundtrip-demo.mp4`, with its captions in `submission/roundtrip-demo.srt`, in the repo's folder on this machine. Git ignores `submission/`.
-- **Format:** 2:19, 1920 by 1080, 30 fps, H.264 and AAC. Narrated, with music and sound effects, at -16 LUFS ([video check record](checks/video-2026-12-03.md)).
-- **The voice is a draft for now:** Windows' own voice, and the end card says "Draft voice: Windows". With an ElevenLabs key in `.env`, Kiro makes the real narration and renders the final video into the same two files. The times below will move a little.
+- **Format:** 2:23, 1920 by 1080, 30 fps, H.264 and AAC. Narrated, with music and sound effects, at -16 LUFS ([video check record](checks/video-2026-12-03.md)).
+- **The voice:** "af_heart", the best-graded voice of [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), an open-weight model (Apache 2.0), made on this machine. The end card credits it.
 - **Upload it to YouTube as Public,** and add the SRT file as its subtitles, with timing. A title could be "Roundtrip for Jira: Kiroween 2026 demo".
-- **If the ElevenLabs key is on the free plan,** ElevenLabs allows only non-commercial use, and asks for "elevenlabs.io" in the title of what you publish ([ElevenLabs' help center](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform)). Then the title could be "Roundtrip for Jira: Kiroween 2026 demo (voice: elevenlabs.io)". Paid plans include a commercial license. Whether a prize entry counts as commercial use is the owner's call.
+- **To use ElevenLabs instead,** add a key to `.env`, then run `npm --prefix video run voice` and render again. On ElevenLabs' free plan, its output is for non-commercial use only, and it asks for "elevenlabs.io" in the title of what you publish ([ElevenLabs' help center](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform)). Paid plans include a commercial license.
 - **No third-party logos:** it shows the playground, its own graphics, and an illustration of the #311 test. "Jira" and "Atlassian" appear as names in the text.
 - **Watch it once with sound before uploading.** Kiro checked the sound by measurement only.
 
 | About | What it shows |
 |---|---|
 | 0:00 | What died: wiki markup, dropped in 2019, and the request's 1,794 votes |
-| 0:12 | Why now: an illustration of the #311 test, where an image is dropped and Jira deletes the attachment |
-| 0:31 | Roundtrip for Jira: by hand or with an AI agent |
-| 0:42 | The playground: the screenshot as a locked card |
-| 0:51 | Typing, the live verdict and the diff |
-| 1:00 | Save, then the ADF tab: only the edited line changed |
-| 1:11 | Remove a locked part, as a careless agent might: refused, with the reason. Undo |
-| 1:24 | Everything at once: ten locked parts in one description, then the tokens as text |
-| 1:37 | The Forge app: Edit as Markdown, two MCP tools, the skill and the Rovo agent |
-| 1:50 | Built with Kiro: three specs, steering, the hook, 285 tests and the property tests |
-| 2:05 | Try it in your browser: the address and a QR code |
-| 2:11 | End card |
+| 0:13 | Why now: an illustration of the #311 test, where an image is dropped and Jira deletes the attachment |
+| 0:32 | Roundtrip for Jira: by hand or with an AI agent |
+| 0:44 | The playground: the screenshot as a locked card |
+| 0:54 | Typing, the live verdict and the diff |
+| 1:03 | Save, then the ADF tab: only the edited line changed |
+| 1:14 | Remove a locked part, as a careless agent might: refused, with the reason. Undo |
+| 1:25 | Everything at once: ten locked parts in one description, then the tokens as text |
+| 1:38 | The Forge app: Edit as Markdown, two MCP tools, the skill and the Rovo agent |
+| 1:53 | Built with Kiro: three specs, steering, the hook, 285 tests and the property tests |
+| 2:10 | Try it in your browser: the address and a QR code |
+| 2:16 | End card |
 
 To build it again, see the README's commands for the narrated demo video. The first, silent video is still in `submission/roundtrip-demo.webm` (2:41, 1280 by 720), made by `PLAYGROUND_URL=https://faizydroid.github.io/roundtrip-for-jira/ npm --prefix playground run record:demo`.
 
@@ -157,9 +158,8 @@ To build it again, see the README's commands for the narrated demo video. The fi
 - [x] The repo is public, with the MIT license shown in GitHub's About section, and `/.kiro` at the root.
 - [x] The playground is live, and the browser test passed against it (the playground's task 9).
 - [x] The README and this file have the real URLs.
-- [x] The narrated video is rendered, at 2:19, with captions, in a draft voice.
-- [ ] **(owner)** For the ElevenLabs voice, add `ELEVENLABS_API_KEY=` and the key to `.env` (`.env.example` shows where), and ask Kiro to continue. Kiro then makes the narration, checks the timing again, and renders the final video. Without a key, the draft-voice video is ready to upload as it is.
-- [ ] **(owner)** Watch the video once with sound.
+- [x] The narrated video is rendered, at 2:23, with captions, in Kokoro's "af_heart" voice.
+- [ ] **(owner)** Watch the video once with sound. If the voice or the music should change, say so: Kokoro has other voices, and ElevenLabs works with a key in `.env`.
 - [ ] **(owner)** Upload `submission/roundtrip-demo.mp4` to YouTube as Public, with `submission/roundtrip-demo.srt` as its subtitles, and copy its link.
 - [ ] **(owner)** Fill in the Devpost form (section 5), and submit by Fri Dec 4, 2:00 PM PT.
 

@@ -330,11 +330,39 @@ export interface MixInput {
   music: boolean;
 }
 
+/**
+ * The narration's speech level, as the RMS of the 50 ms blocks louder than -40 dBFS. The music and
+ * its ducking were set against Windows' draft voice, which measured -19 dBFS this way, so every
+ * clip is brought to that level, whichever voice made it (Kokoro's clips measure about -24).
+ */
+const SPEECH_RMS = 10 ** (-19 / 20);
+
+function speechGain([l, r]: Stereo): number {
+  const block = Math.round(0.05 * SR);
+  let sum = 0;
+  let count = 0;
+  for (let b = 0; b + block <= l.length; b += block) {
+    let s = 0;
+    for (let i = b; i < b + block; i++) {
+      const m = ((l[i] as number) + (r[i] as number)) / 2;
+      s += m * m;
+    }
+    if (Math.sqrt(s / block) > 0.01) {
+      sum += s;
+      count += block;
+    }
+  }
+  return count === 0 ? 1 : SPEECH_RMS / Math.sqrt(sum / count);
+}
+
 /** The whole soundtrack: the narration, the interface sounds, and the music, ducked under the voice. */
 export function mix(input: MixInput): Stereo {
   const total = stereo(input.timeline.duration);
   const voice = stereo(input.timeline.duration);
-  for (const v of input.voices) add(voice, decode(v.file), v.at, 1);
+  for (const v of input.voices) {
+    const clip = decode(v.file);
+    add(voice, clip, v.at, speechGain(clip));
+  }
   // The voice's envelope, for ducking: fast to react, slow to let go.
   const env = new Float32Array(voice[0].length);
   let e = 0;

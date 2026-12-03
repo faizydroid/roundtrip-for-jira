@@ -130,9 +130,18 @@ The narrated demo video is made in `video/`, with a Chromium that Playwright ins
 ```
 npm --prefix video install
 npm --prefix video run capture            # screenshots of the published playground (PLAYGROUND_URL overrides it)
-npm --prefix video run voice              # the narration from ElevenLabs, with ELEVENLABS_API_KEY in .env
+npm --prefix video run voice:kokoro       # the narration from Kokoro-82M, an open voice model, on this machine
+npm --prefix video run voice              # or the narration from ElevenLabs, with ELEVENLABS_API_KEY in .env
 npm --prefix video run voice:draft        # or a draft narration with Windows' own voice
 npm --prefix video run render -- --final  # the MP4 and its captions (SRT) into submission/
+```
+
+Kokoro needs a Python environment of its own, made once with [uv](https://docs.astral.sh/uv/) as below. It goes in `%LOCALAPPDATA%\roundtrip-tts\` (`ROUNDTRIP_TTS_HOME` moves it). The first `voice:kokoro` run downloads Kokoro's model, about 310 MB, from Hugging Face. It also installs spaCy's small English model (`en_core_web_sm`, about 13 MB), which Kokoro's text reader uses. That install runs pip, which `--seed` puts in the environment.
+
+```
+uv venv --seed --python 3.10 "$env:LOCALAPPDATA\roundtrip-tts\venv"
+uv pip install --python "$env:LOCALAPPDATA\roundtrip-tts\venv\Scripts\python.exe" torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu
+uv pip install --python "$env:LOCALAPPDATA\roundtrip-tts\venv\Scripts\python.exe" kokoro==0.9.4 soundfile==0.14.0
 ```
 
 The video's frames are drawn by `video/comp/`, an HTML page that is a pure function of time, and its music and sound effects are made by `video/scripts/sound.ts`. Every verdict on screen is a screenshot of the published page's own guard. The last render's checks are in the [video check record](docs/checks/video-2026-12-03.md).

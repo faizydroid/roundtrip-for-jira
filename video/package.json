@@ -12,6 +12,7 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.comp.json --noEmit",
     "capture": "node scripts/capture.ts",
     "voice": "node --env-file-if-exists=../.env scripts/voice.ts",
+    "voice:kokoro": "node scripts/voice.ts --kokoro",
     "voice:draft": "node scripts/voice.ts --draft",
     "render": "node scripts/render.ts"
   },

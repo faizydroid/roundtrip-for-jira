@@ -781,7 +781,9 @@ function buildUi(): void {
   clicks.push(tSave);
   ring(save, S.start + 0.2, tSave + 0.1, '#579dff', 6);
   sound(tSave + 0.12, 'success', 0.7);
-  showShot(tSave + 0.12, 'saved', 0.25);
+  // Short, like the click-driven 'focused' and 'tokens' changes: the verdict grows a line and the
+  // ADF tab replaces the Changes tab, so a longer dissolve shows two tab rows at once.
+  showShot(tSave + 0.12, 'saved', 0.12);
   const adfDiff = box('saved', 'adfDiff');
   const changed = union(box('saved', 'adfDelete'), box('saved', 'adfInsert'));
   const skip = box('saved', 'adfSkip');

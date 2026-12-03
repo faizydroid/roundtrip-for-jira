@@ -16,7 +16,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileS
 import { readFile } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { constants, cpus, setPriority } from 'node:os';
+import { constants, cpus, setPriority, tmpdir } from 'node:os';
 import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Browser, type BrowserContext, type CDPSession, type Page } from 'playwright-core';
@@ -32,6 +32,8 @@ const WEB = join(OUT, 'web');
 const VOICE = join(OUT, 'voice');
 const STILLS = join(OUT, 'stills');
 const SUBMISSION = resolve(ROOT, '..', 'submission');
+/** The soundtrack's large intermediate files, in the system's temp folder rather than next to the repo. */
+const SCRATCH = join(tmpdir(), 'roundtrip-video');
 const NAME = 'roundtrip-demo';
 const WIDTH = 1920;
 const HEIGHT = 1080;
@@ -96,16 +98,24 @@ function loadClips(): Map<string, VoiceClip> {
   const clips = new Map<string, VoiceClip>();
   for (const s of SCRIPT) {
     const meta = join(VOICE, `${s.id}.json`);
-    if (!existsSync(meta)) throw new Error(`No narration for "${s.id}". Run npm run voice, or npm run voice:draft.`);
+    if (!existsSync(meta)) throw new Error(`No narration for "${s.id}". Run npm run voice, voice:kokoro or voice:draft.`);
     const clip = JSON.parse(readFileSync(meta, 'utf8')) as VoiceClip;
     if (clip.text !== s.text) throw new Error(`The narration for "${s.id}" is older than the script. Run npm run voice again.`);
     if (!existsSync(join(VOICE, clip.file))) throw new Error(`The narration file ${clip.file} is missing. Run npm run voice again.`);
     clips.set(s.id, clip);
   }
   const providers = new Set([...clips.values()].map((c) => c.provider));
-  if (providers.size > 1) throw new Error('The narration mixes draft and final clips. Run npm run voice again.');
+  if (providers.size > 1) throw new Error('The narration mixes clips from different voices. Run one of the voice commands again.');
   return clips;
 }
+
+/** The end card's credit for each voice. ElevenLabs asks free-plan users to credit "elevenlabs.io"
+ * (its help center, "Can I publish the content I generate on the platform?"). */
+const CREDITS: Record<VoiceClip['provider'], string> = {
+  elevenlabs: 'Voice: elevenlabs.io',
+  kokoro: 'Voice: Kokoro-82M (Apache 2.0)',
+  windows: 'Draft voice: Windows',
+};
 
 function buildTimeline(clips: Map<string, VoiceClip>, fps: number): Timeline {
   let t = 0;
@@ -124,9 +134,7 @@ function buildTimeline(clips: Map<string, VoiceClip>, fps: number): Timeline {
     height: HEIGHT,
     duration: Math.ceil(t * fps) / fps,
     scenes,
-    // ElevenLabs asks free-plan users to credit "elevenlabs.io" (its help center, "Can I publish
-    // the content I generate on the platform?"), so the end card names the site.
-    voiceCredit: first.provider === 'elevenlabs' ? 'Voice: elevenlabs.io' : 'Draft voice: Windows',
+    voiceCredit: CREDITS[first.provider],
   };
 }
 
@@ -286,16 +294,27 @@ async function sheet(browser: Browser, w: Worker, spec: NonNullable<Options['she
 
 function soundtrack(timeline: Timeline, events: SoundEvent[], clips: Map<string, VoiceClip>, music: boolean): string {
   const voices = timeline.scenes.map((s) => ({ at: s.voiceStart, file: join(VOICE, (clips.get(s.id) as VoiceClip).file) }));
-  const raw = join(OUT, 'mix-raw.wav');
+  mkdirSync(SCRATCH, { recursive: true });
+  const raw = join(SCRATCH, 'mix-raw.wav');
   writeWav(raw, mix({ timeline, events, voices, music }));
-  // Two passes: measure the loudness, then apply one gain so the levels inside the mix stay as set.
-  const measure = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', raw, '-af', `loudnorm=${LOUDNESS}:print_format=json`, '-f', 'null', '-'], { encoding: 'utf8', maxBuffer: 1 << 26 });
-  const json = /\{[^{}]*"input_i"[^{}]*\}/.exec(measure.stderr)?.[0];
-  if (measure.status !== 0 || !json) throw new Error(`ffmpeg couldn't measure the mix's loudness:\n${measure.stderr.slice(-600)}`);
-  const m = JSON.parse(json) as Record<string, string>;
+  const measure = (filters: string): Record<string, string> => {
+    const run = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', raw, '-af', `${filters}loudnorm=${LOUDNESS}:print_format=json`, '-f', 'null', '-'], { encoding: 'utf8', maxBuffer: 1 << 26 });
+    const json = /\{[^{}]*"input_i"[^{}]*\}/.exec(run.stderr)?.[0];
+    if (run.status !== 0 || !json) throw new Error(`ffmpeg couldn't measure the mix's loudness:\n${run.stderr.slice(-600)}`);
+    return JSON.parse(json) as Record<string, string>;
+  };
+  // A voice's peaks can stand 18 dB or more above its loudness, more than the target's true-peak
+  // limit leaves room for, and then loudnorm falls back to its dynamic mode, which pumps. A limiter
+  // CREST dB above the mix's loudness takes off just those brief peaks, so one gain reaches the
+  // target and the levels inside the mix stay as set.
+  const CREST = 13.5;
+  const ceiling = Math.min(0.89, 10 ** ((Number(measure('')['input_i']) + CREST) / 20));
+  const limiter = `alimiter=limit=${ceiling.toFixed(4)}:attack=5:release=60:level=0:latency=1,`;
+  // Two passes: measure the loudness, then apply one gain.
+  const m = measure(limiter);
   const measured = `measured_I=${m['input_i']}:measured_TP=${m['input_tp']}:measured_LRA=${m['input_lra']}:measured_thresh=${m['input_thresh']}:offset=${m['target_offset']}`;
-  const file = join(OUT, 'mix.wav');
-  const apply = spawnSync('ffmpeg', ['-y', '-hide_banner', '-nostats', '-i', raw, '-af', `loudnorm=${LOUDNESS}:${measured}:linear=true:print_format=json`, '-ar', '48000', '-c:a', 'pcm_s24le', file], { encoding: 'utf8', maxBuffer: 1 << 26 });
+  const file = join(SCRATCH, 'mix.wav');
+  const apply = spawnSync('ffmpeg', ['-y', '-hide_banner', '-nostats', '-i', raw, '-af', `${limiter}loudnorm=${LOUDNESS}:${measured}:linear=true:print_format=json`, '-ar', '48000', '-c:a', 'pcm_s24le', file], { encoding: 'utf8', maxBuffer: 1 << 26 });
   const after = /\{[^{}]*"output_i"[^{}]*\}/.exec(apply.stderr)?.[0];
   if (apply.status !== 0 || !after) throw new Error(`ffmpeg couldn't normalize the mix:\n${apply.stderr.slice(-600)}`);
   const o = JSON.parse(after) as Record<string, string>;
