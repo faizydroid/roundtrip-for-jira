@@ -1,6 +1,6 @@
 # Kiroween 2026: drafts for the submission
 
-Texts for the owner to paste into Devpost: the description, the write-up on how Kiro was used, the video, and the form's fields. Written by Kiro on Nov 21, 2026 (playground spec, criterion 11.5), and updated on Dec 3 after publishing and again for the narrated video. Every claim links to a record or a source. Where something wasn't used, the write-up says so. All links are full URLs, so sections 1 and 2 paste into Devpost as they are.
+Texts for the owner to paste into Devpost: the description, the write-up on how Kiro was used, the video, and the form's fields. Written by Kiro on Nov 21, 2026 (playground spec, criterion 11.5), and updated on Dec 3 after publishing and again for the narrated video. Every claim links to a record or a source. Where something wasn't used, the write-up says so. All links are full URLs, so sections 1 and 2 paste into Devpost as they are. Copy them from this file's source, such as the editor or GitHub's "Raw" view, not from a rendered page, so the Markdown and its links come along.
 
 **Category:** Resurrection. **Due:** Fri Dec 4, 2:00 PM PT (Sat Dec 5, 3:30 AM IST).
 
@@ -190,3 +190,22 @@ Kiroween's rules ask for the repo, the app's URL, a description, the video and a
 | Public GitHub repo | <https://github.com/faizydroid/roundtrip-for-jira> |
 | URL to the working app | <https://faizydroid.github.io/roundtrip-for-jira/>. No login is needed, so there are no credentials to give |
 | How Kiro was used | Section 2. If the form has no question of its own for it, add it to the story under a "How Kiro was used" heading |
+
+### If the Kiro question has a length limit
+
+Section 2 is about 1,060 words (7,700 characters). If the form's question for it takes less, this version is 298 words (about 1,940 characters), with a link to the full one:
+
+```markdown
+Kiro built Roundtrip in the Kiro IDE. The owner set the rules and made the decisions; Kiro did the research, the code, the tests and the records.
+
+- **Specs:** three specs (the core library, the Forge app, the playground), each with EARS requirements, a design and tasks. The owner approved each spec's requirements before any of its code. Each spec ends with a check that ran, recorded in `docs/checks/`. Two of the designs' "points to verify" failed at the first deploy (Forge's 255-character tool descriptions, and its bundler), and both are fixed and recorded.
+- **Steering:** `product.md` (a fixed scope, "never lose content", "honest claims only"), `tech.md` (the stack, Forge's limits, and "never run plain `forge`", which on this machine is Foundry's Ethereum tool) and `structure.md` (the layout and its dependency rule).
+- **Hooks:** when a spec task is marked done, a hook runs the offline tests of all four packages, 285 tests.
+- **MCP:** Kiro used Atlassian's Rovo MCP server to reproduce the bug Roundtrip fixes: a description written through the connector lost its image. The Jira app exposes its own `rovo:mcp` tools for agents.
+- **Property-based testing:** 9 fast-check properties, 2,000 generated cases each. They caught what example tests missed: 26 of 388 generated blocks locked when they didn't need to be, and an editor token scanner that missed tokens in some lists.
+- **Agent skills:** the app's `edit-jira-description` skill teaches agents the safe routine: read, edit, dry run, show the diff, ask, save. Kiro's copy is kept identical by a test.
+- **Powers:** the ElevenLabs power's voice-settings guide set the video's ElevenLabs option. The video itself uses Kokoro-82M, since there was no key.
+- **Not used:** Kiro Crew, custom agents, and Kiro's CLI or web app.
+
+The full write-up, with links to every record: https://github.com/faizydroid/roundtrip-for-jira/blob/main/docs/kiroween.md#2-how-kiro-was-used
+```
