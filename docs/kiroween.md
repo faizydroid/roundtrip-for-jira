@@ -208,6 +208,7 @@ To build it again, see the README's commands for the narrated demo video. The fi
 - [x] The thumbnail and the gallery images are in `submission/`, and the texts in sections 1 and 2 use full links (Dec 4).
 - [ ] **(owner)** Watch the video once with sound. If the voice or the music should change, say so: Kokoro has other voices, and ElevenLabs works with a key in `.env`.
 - [ ] **(owner)** Upload `submission/roundtrip-demo.mp4` to YouTube as Public, with `submission/roundtrip-demo.srt` as its subtitles, and copy its link.
+- [ ] **(owner, optional)** For the Social Blitz and Blog bonus prizes, publish the post in section 5 and the blog in section 6, then put their URLs in the form.
 - [ ] **(owner)** Fill in the Devpost form (section 5), and submit by Fri Dec 4, 2:00 PM PT.
 
 ## 5. The Devpost form
@@ -285,3 +286,80 @@ It uses standard open-source libraries, listed in each folder's package.json (su
   ```
 
 **Only the owner can answer:** the country of residence, the age and eligibility boxes, the Kiroween 2025 registration, the submitter type, whether they work for AWS, and the two survey questions.
+
+## 6. The blog post (for the Bonus Blog Prize)
+
+Optional. The prize needs a public post about Kiro, published before the deadline, with its URL in the form. The block is ready for dev.to: paste all of it into a new post, front matter included, and replace `YOUR-YOUTUBE-LINK` with the video's link. On another platform, leave out the lines between the two `---`. It's about 1,100 words.
+
+```markdown
+---
+title: "Plain text is back in Jira, safely: building Roundtrip with Kiro"
+published: true
+tags: kiro, jira, mcp, testing
+---
+
+In 2019, Jira Cloud's new editor dropped wiki markup, the plain-text way to write an issue description. Seven years later there's still no plain-text mode, and the request for one, [JRACLOUD-72631](https://jira.atlassian.com/browse/JRACLOUD-72631), had 1,794 votes on Dec 3, 2026.
+
+Plain text matters more now that AI agents edit Jira, because agents work in text. The catch is that a Jira description holds things text can't show: screenshots, panels, mentions, status lozenges. On Nov 18, 2026, I had Kiro test Atlassian's own MCP connector on a description with a screenshot inside a list item. One edit dropped the screenshot, with no error or warning, and Jira then deleted the attachment ([the reproduction](https://github.com/faizydroid/roundtrip-for-jira/blob/main/docs/evidence.md), [atlassian-mcp-server #311](https://github.com/atlassian/atlassian-mcp-server/issues/311)).
+
+So for Kiroween I built **Roundtrip for Jira** with Kiro. It lets people and agents edit a description as plain Markdown. Everything Markdown can't show becomes a locked token, such as `[@Alex Example](locked:mention/1)`, and a guard refuses any save that would change or drop one. You can try it in the [playground](https://faizydroid.github.io/roundtrip-for-jira/), with no account, or watch the [demo video](YOUR-YOUTUBE-LINK).
+
+Here's how Kiro's features shaped the build.
+
+## Specs before code
+
+Kiro built Roundtrip from three specs, in order: the core library, the Forge app and the playground. Each has requirements with EARS acceptance criteria, a design and tasks, and I approved each spec's requirements before any of its code.
+
+The most useful part was where the questions came up. Each requirements document ended with the decisions Kiro couldn't make alone, with options and a recommendation. Should the app act only as the user, with `asUser()`? Should the agents' update tool have a dry run? May the playground open a description someone pastes? Answering those in a document took minutes. Finding them in code would have taken much longer.
+
+The designs also listed "points to verify": facts that only a real deploy could settle. Two of them failed at the first deploy. Forge caps tool descriptions at 255 characters, and Forge's bundler couldn't compile imports that name `.ts` files. Kiro fixed both and recorded them, and the app now bundles its own functions with Rolldown.
+
+## Steering that kept the rules
+
+Three steering files carried the project's rules into every session:
+
+- `product.md` fixes the scope ("ask the owner before adding anything") and two rules: **never lose content**, and **honest claims only**. The second is why every claim in the README sits in a "What was tested" table with links, and why I say plainly below that the Jira app hasn't run on Jira yet.
+- `tech.md` holds the stack, Forge's limits and my machine's quirks. One line prevented a real mistake: "Never run plain `forge`". On my machine, `forge` is Foundry's Ethereum tool, so every Forge command ran the project's pinned copy of Atlassian's CLI instead.
+- `structure.md` holds the layout and one dependency rule: the core library imports nothing, and the editor imports only the core.
+
+## One hook that runs every test
+
+A hook, made with Kiro's hook tool, runs the offline tests of all four packages whenever a spec task is marked done. There are 285 of them now. A task can't be marked done on broken tests without it showing.
+
+## MCP, on both sides
+
+Kiro connected to Atlassian's Rovo MCP server and used the connector's own tools to create a test issue, upload an image and write the description three times. The third write dropped the image. That reproduction is the reason Roundtrip exists.
+
+The Jira app sits on the other side of MCP. It offers two tools through Forge's `rovo:mcp` module: one reads a description as Markdown, and the other updates it through the guard, with a dry-run option. A skill, `edit-jira-description`, teaches agents the routine: read, edit, dry run, show the diff, ask, save.
+
+## Property-based tests caught what examples missed
+
+The core library's guarantees are written as fast-check properties, each run on 2,000 generated cases. A round trip with no edit must return the same document. Every edit that touches a locked part must be refused with the right code. A text-only edit must keep every locked part and every untouched block.
+
+They found real problems that the example tests had missed:
+
+- 26 of 388 generated blocks were locked when they didn't need to be, because some formatting, such as bold next to punctuation, couldn't be written back. After a rewrite of the inline writer, the only blocks locked in generated documents are the ones the design locks on purpose.
+- The editor's first token scanner missed tokens in some lists, so the editor now uses the core library's own parser.
+- A separate set of adversarial tests found an input that kept the guard busy for 177.6 seconds. It's now refused in under a millisecond.
+
+To check that the tests notice loss at all, Kiro broke the code nine ways on purpose. Each breakage made at least one test fail.
+
+## Even the demo video is code
+
+Kiro made the narrated demo in the repo's `video/` folder. A script screenshots the published playground in each state, so every verdict on screen is the real guard's. An HTML page, where each frame is a function of time, draws the motion graphics, and Chromium and ffmpeg render it. The narration comes from Kokoro-82M, an open-weight voice model that runs locally, and its word timings drive the animation: each zoom, ring and callout starts when its phrase is spoken. Kiro reviewed each render through stills and contact sheets, and fixed what it found, such as zooms that cut lines of text and a dissolve that showed two pages at once.
+
+## What I'd tell another Kiro user
+
+- **Let the spec ask the questions.** The decisions at the end of each requirements document were the most valuable part.
+- **Put your honesty rules in steering.** "Honest claims only" changed how every record and README line was written.
+- **Write properties for the guarantees you make.** Examples test the cases you thought of. Generated cases found the ones I didn't.
+- **Deploy early.** Some facts only a real deploy can settle.
+
+## What's next
+
+The Jira app is deployed and installed on a demo site, but none of its functions has run on Jira yet. Next is that first run, then connecting Kiro and other MCP clients to the app's tools.
+
+The code, the specs and the steering are on [GitHub](https://github.com/faizydroid/roundtrip-for-jira), under the MIT license.
+
+*Written for the Kiroween 2026 hackathon. Drafted with Kiro from the repo's records.*
+```
