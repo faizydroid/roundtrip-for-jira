@@ -212,7 +212,7 @@ To build it again, see the README's commands for the narrated demo video. The fi
 
 ## 5. The Devpost form
 
-Kiroween's rules ask for the repo, the app's URL, a description, the video and a write-up on Kiro. The form's own field names may differ from these.
+The field names follow Devpost's form for Kiroween 2026, as the owner saw it on Dec 4.
 
 | Field | What to enter |
 |---|---|
@@ -225,25 +225,63 @@ Kiroween's rules ask for the repo, the app's URL, a description, the video and a
 | Demo video URL | The YouTube link. The form takes YouTube only, set to Public (not unlisted), and reviews the first 3 minutes; the video is 2:23 |
 | Image gallery | Ten images from `submission/`, all PNG, 1200 by 800 (3:2) and under 1 MB, in the video's order: `thumbnail.png`, `gallery-7-problem.png` (the #311 illustration), `gallery-1-locked.png` to `gallery-6-dark.png` (the playground), `gallery-8-jira-app.png` and `gallery-9-kiro.png` (frames from the video) |
 | Category | Resurrection |
-| Public GitHub repo | <https://github.com/faizydroid/roundtrip-for-jira> |
-| URL to the working app | <https://faizydroid.github.io/roundtrip-for-jira/>. No login is needed, so there are no credentials to give |
-| How Kiro was used | Section 2. If the form has no question of its own for it, add it to the story under a "How Kiro was used" heading |
+| Public GitHub repo URL | <https://github.com/faizydroid/roundtrip-for-jira>. Checked on Dec 4: public, MIT shown in the About section, `/.kiro` at the root and not in `.gitignore` |
+| URL to a working demo | <https://faizydroid.github.io/roundtrip-for-jira/> |
+| Testing instructions or credentials | The first block below |
+| Explain how your project meets the main technology requirement | The second block below. Section 2 is the full write-up, and the block links to it |
+| Disclose any pre-existing code or work | The third block below |
 
-### If the Kiro question has a length limit
+### The form's own questions
 
-Section 2 is about 1,060 words (7,700 characters). If the form's question for it takes less, this version is 298 words (about 1,940 characters), with a link to the full one:
+These answers are plain text, since the form's questions may not show Markdown.
 
-```markdown
-Kiro built Roundtrip in the Kiro IDE. The owner set the rules and made the decisions; Kiro did the research, the code, the tests and the records.
+**Testing instructions or credentials:**
 
-- **Specs:** three specs (the core library, the Forge app, the playground), each with EARS requirements, a design and tasks. The owner approved each spec's requirements before any of its code. Each spec ends with a check that ran, recorded in `docs/checks/`. Two of the designs' "points to verify" failed at the first deploy (Forge's 255-character tool descriptions, and its bundler), and both are fixed and recorded.
-- **Steering:** `product.md` (a fixed scope, "never lose content", "honest claims only"), `tech.md` (the stack, Forge's limits, and "never run plain `forge`", which on this machine is Foundry's Ethereum tool) and `structure.md` (the layout and its dependency rule).
-- **Hooks:** when a spec task is marked done, a hook runs the offline tests of all four packages, 285 tests.
-- **MCP:** Kiro used Atlassian's Rovo MCP server to reproduce the bug Roundtrip fixes: a description written through the connector lost its image. The Jira app exposes its own `rovo:mcp` tools for agents.
-- **Property-based testing:** 9 fast-check properties, 2,000 generated cases each. They caught what example tests missed: 26 of 388 generated blocks locked when they didn't need to be, and an editor token scanner that missed tokens in some lists.
-- **Agent skills:** the app's `edit-jira-description` skill teaches agents the safe routine: read, edit, dry run, show the diff, ask, save. Kiro's copy is kept identical by a test.
-- **Powers:** the ElevenLabs power's voice-settings guide set the video's ElevenLabs option. The video itself uses Kokoro-82M, since there was no key.
-- **Not used:** Kiro Crew, custom agents, and Kiro's CLI or web app.
+```text
+No login or credentials are needed. Open https://faizydroid.github.io/roundtrip-for-jira/
 
-The full write-up, with links to every record: https://github.com/faizydroid/roundtrip-for-jira/blob/main/docs/kiroween.md#2-how-kiro-was-used
+1. The page opens on the #311 case: a screenshot under step 2 of a list, shown as a locked card. You can move it, but not change it.
+2. Edit the text. The verdict on the right updates as you type, and the Changes tab shows the diff.
+3. Under "Try an example", choose "Remove a locked part", as an agent's rewrite might. The guard refuses the save with TOKEN_MISSING and the line the screenshot was on. Undo (Ctrl+Z) brings it back.
+4. Choose "Add a sentence", then Save. The ADF tab shows what the Jira app would write: only the edited block changes, and the screenshot's JSON stays exactly as it was.
+5. In "Description", pick "Everything at once" (ten locked parts in one description), then tick "Show tokens as text" to see the Markdown underneath.
+6. Optional: "Paste your own" takes a description's JSON from Jira's REST API (GET /rest/api/3/issue/{key}?fields=description). It stays in your browser tab.
+
+Saves stay in the page, and nothing is sent to Jira or anywhere else. The Jira app (Forge) is in the repo and installed on our demo site, but its functions haven't run on Jira yet, and others can't install it until its production deploy.
 ```
+
+**Explain how your project meets the main technology requirement:**
+
+```text
+Kiro built all of Roundtrip in the Kiro IDE. I set the rules and made the decisions; Kiro's agent did the research, the code, the tests and the records. The full write-up, with links: https://github.com/faizydroid/roundtrip-for-jira/blob/main/docs/kiroween.md#2-how-kiro-was-used
+
+- Specs: three specs in .kiro/specs, for the core library, the Forge app and the playground. Each has EARS requirements, a design and tasks, and each spec's requirements were approved before any of its code. Each spec ends with a check that ran, recorded in docs/checks. Two of the designs' "points to verify" failed at the first deploy (Forge's 255-character limit on tool descriptions, and its bundler), and both are fixed and recorded.
+- Steering: three files in .kiro/steering. product.md fixes the scope and the rules "never lose content" and "honest claims only". tech.md holds the stack, Forge's limits and this machine's rules, such as "never run plain forge", because here that's an Ethereum tool of the same name. structure.md holds the layout and its dependency rule.
+- Hooks: .kiro/hooks/test-after-task.json, made with Kiro's hook tool. When a spec task is marked done, it runs the offline tests of all four packages, 285 tests.
+- MCP: Kiro used Atlassian's Rovo MCP server to reproduce the bug Roundtrip fixes: a description written through the connector lost its screenshot, and Jira deleted the attachment. The Jira app exposes its own MCP tools (rovo:mcp), so agents can edit descriptions through the guard.
+- PBT: 9 fast-check properties, each run on 2,000 generated cases. Among them: a round trip with no edit returns the same document, and every edit that touches a locked part is refused. They caught bugs the example tests missed: 26 of 388 generated blocks locked when they didn't need to be, and an editor token scanner that missed tokens in some lists.
+- Agent skills: the app's edit-jira-description skill teaches agents the safe routine (read, edit, dry run, show the diff, ask, save). Kiro's copy is in .kiro/skills, and a test keeps the two identical.
+- Powers: the ElevenLabs power's voice-settings guide set up the demo video's ElevenLabs option. The final video uses Kokoro-82M instead, because there was no ElevenLabs key.
+- Not used: Kiro Crew, custom agents, and Kiro's CLI or web app.
+```
+
+**Disclose any pre-existing code or work:**
+
+```text
+No pre-existing code of ours, and no boilerplate, starter kit or template. Roundtrip is a new project: the repo's first commit is from Nov 18, 2026, inside the submission period, and all of its code was written for it with Kiro.
+
+It uses standard open-source libraries, listed in each folder's package.json (such as React, CodeMirror, Vite, Rolldown, fast-check, Playwright, axe-core and Atlassian's @forge packages), and two outside works:
+- Atlassian's ADF JSON schema (Apache-2.0), in core/test/fixtures/adf-schema, used only by the tests to check that the output is valid ADF;
+- Kokoro-82M (Apache 2.0), an open-weight voice model, which reads the demo video's narration.
+```
+
+**Prizes:** the same rules apply to "Sponsor / Special Prizes" and "Which Bonus Prizes are you entering?".
+- **Best Kiro Crew App:** leave it out. Kiro Crew wasn't used.
+- **Best Startup Project, Best Student Project and Best Ghost of Kiroween Past:** only if they're true of the owner. They ask for a founder's LinkedIn and startup site, a student's school details, or a Kiroween 2025 registration, which Devpost verifies.
+- **Social Blitz and Bonus Blog Prize:** only with a post published before the deadline, and its URL in the form. A Social Blitz post must start with #KiroweenHackathon26, for example (254 characters as X counts them):
+
+  ```text
+  #KiroweenHackathon26 I built Roundtrip for Jira with Kiro. Edit a Jira description as plain Markdown, by hand or with an AI agent, and a guard refuses any save that would drop an image, panel or mention. Try it, no account needed: https://faizydroid.github.io/roundtrip-for-jira/
+  ```
+
+**Only the owner can answer:** the country of residence, the age and eligibility boxes, the Kiroween 2025 registration, the submitter type, whether they work for AWS, and the two survey questions.
