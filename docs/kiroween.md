@@ -1,6 +1,6 @@
 # Kiroween 2026: drafts for the submission
 
-Texts for the owner to paste into Devpost: the description, the write-up on how Kiro was used, the video, and the form's fields. Written by Kiro on Nov 21, 2026 (playground spec, criterion 11.5), and updated on Dec 3 after publishing and again for the narrated video. Every claim links to a record or a source. Where something wasn't used, the write-up says so. All links are full URLs, so sections 1 and 2 paste into Devpost as they are. Copy them from this file's source, such as the editor or GitHub's "Raw" view, not from a rendered page, so the Markdown and its links come along.
+Texts for the owner to paste into Devpost: the story ("About the project"), the write-up on how Kiro was used, the video, and the form's fields. Written by Kiro on Nov 21, 2026 (playground spec, criterion 11.5), and updated on Dec 3 after publishing and again for the narrated video. Every claim links to a record or a source. Where something wasn't used, the write-up says so. All links are full URLs, so sections 1 and 2 paste into Devpost as they are. Section 1 is a block to copy whole. Copy section 2 from this file's source, such as the editor or GitHub's "Raw" view, not from a rendered page, so the Markdown and its links come along.
 
 **Category:** Resurrection. **Due:** Fri Dec 4, 2:00 PM PT (Sat Dec 5, 3:30 AM IST).
 
@@ -9,33 +9,71 @@ Texts for the owner to paste into Devpost: the description, the write-up on how 
 - **The playground:** <https://faizydroid.github.io/roundtrip-for-jira/>
 - **The repo:** <https://github.com/faizydroid/roundtrip-for-jira>
 
-## 1. The description
+## 1. About the project
 
-**Roundtrip for Jira: plain-text editing for Jira, back, without losing anything.**
+For Devpost's "About the project" field. The block uses Devpost's own headings, so paste all of it over the template. On GitHub, the block's copy button copies it as Markdown.
 
-Jira Cloud used to let people write descriptions as plain text, in wiki markup. In June 2019, Atlassian announced that it had removed wiki markup from the new editor, and pointed people to Markdown typed into the rich editor instead ([Atlassian's announcement](https://community.developer.atlassian.com/t/jira-cloud-new-issue-view-editor-changes/29993)). Seven years later, there's still no plain-text mode. The request for one, [JRACLOUD-72631](https://jira.atlassian.com/browse/JRACLOUD-72631), had 1,794 votes on Dec 3, 2026.
+```markdown
+## Inspiration
 
-Plain text matters more now, because AI agents edit Jira too, and they work in text. The catch is that a Jira description holds things plain text can't show: screenshots, panels, mentions, status lozenges. Convert to text and back, and something gets lost. On Nov 18, 2026, an edit through Atlassian's own MCP connector dropped a screenshot inside a list item, with no error, and Jira deleted the attachment ([the reproduction](https://github.com/faizydroid/roundtrip-for-jira/blob/main/docs/evidence.md), [atlassian-mcp-server #311](https://github.com/atlassian/atlassian-mcp-server/issues/311)).
+Jira Cloud used to let people write descriptions as plain text, in wiki markup. In June 2019, Atlassian announced that the new editor had dropped it, and pointed people to Markdown typed into the rich editor instead ([Atlassian's announcement](https://community.developer.atlassian.com/t/jira-cloud-new-issue-view-editor-changes/29993)). Seven years later, Jira Cloud still has no plain-text mode. The request for one, [JRACLOUD-72631](https://jira.atlassian.com/browse/JRACLOUD-72631), had 1,794 votes on Dec 3, 2026.
 
-Roundtrip brings plain-text editing back, safely:
+Plain text matters more now, because AI agents edit Jira too, and they work in text. But a Jira description holds things plain text can't show: screenshots, panels, mentions, status lozenges. Convert to text and back, and something gets lost. On Nov 18, 2026, we reproduced it with Atlassian's own MCP connector: one edit dropped a screenshot inside a list item, with no error or warning, and Jira then deleted the attachment ([the reproduction](https://github.com/faizydroid/roundtrip-for-jira/blob/main/docs/evidence.md), [atlassian-mcp-server #311](https://github.com/atlassian/atlassian-mcp-server/issues/311)).
+
+So we set out to bring back what Jira Cloud took away in 2019, plain-text editing, for people and for agents, without that loss.
+
+## What it does
+
+Roundtrip lets you edit a Jira issue's description as plain Markdown, by hand or with an AI agent, and refuses any save that would lose something.
 
 - **Locked parts.** Everything Markdown can't show becomes a locked token in the text, such as `[@Alex Example](locked:mention/1)`, or a fenced block for a screenshot or panel. In the editor, they show as protected chips and cards. You can move them, but not change them.
 - **The guard.** Every save is checked against what was there before. If a locked part would change or disappear, or the result wouldn't match your text, the save is refused, and you see exactly why, line by line.
 - **Jira's own format.** Saves write Jira's document format (ADF) directly. Blocks you didn't touch keep their exact JSON.
 
-**What's in it:**
-- **The playground** (this entry's app URL): a web page that runs the same guard and editor on sample descriptions, or on one you paste, with no Atlassian account. It sends nothing anywhere.
-- **A Jira app** (Forge): "Edit as Markdown" in an issue's ••• menu, two MCP tools so agents can read and update descriptions through the guard, a skill that teaches agents the safe routine, and a Rovo agent that uses it.
+It comes in two parts:
 
-**What's tested,** in the repo's check records ([core](https://github.com/faizydroid/roundtrip-for-jira/blob/main/docs/checks/core-2026-11-19.md), [Forge app](https://github.com/faizydroid/roundtrip-for-jira/blob/main/docs/checks/forge-app-2026-11-20.md), [playground](https://github.com/faizydroid/roundtrip-for-jira/blob/main/docs/checks/playground-2026-11-21.md)):
-- 285 offline tests in four packages, including property-based tests that each run 2,000 generated cases;
-- 21 checks of the real dialog and the playground in Chromium, including an accessibility check with axe-core;
-- the playground's 14 browser checks again, against the published page;
-- a deploy and install of the Jira app on a demo site.
+- **The playground,** <https://faizydroid.github.io/roundtrip-for-jira/>: a web page that runs the same guard and editor on sample descriptions, or on one you paste, with no Atlassian account. It sends nothing anywhere.
+- **A Jira app** (Forge): "Edit as Markdown" in an issue's ••• menu, two MCP tools so agents can read and update descriptions through the guard, with a dry run that previews the change, a skill that teaches agents that routine, and a Rovo agent that uses it. The app is deployed and installed on a demo site, but its functions haven't run on Jira yet.
 
-The Jira app hasn't run against Jira yet, and the README says so.
+## How we built it
 
-**Links:** the playground: <https://faizydroid.github.io/roundtrip-for-jira/>. The code: <https://github.com/faizydroid/roundtrip-for-jira>.
+- **With Kiro, spec first.** Kiro built Roundtrip in the Kiro IDE from [three specs](https://github.com/faizydroid/roundtrip-for-jira/tree/main/.kiro/specs): the core library, the Forge app and the playground. Each has EARS requirements, a design and tasks, and each spec's requirements were approved before any of its code. [Steering files](https://github.com/faizydroid/roundtrip-for-jira/tree/main/.kiro/steering) carried rules such as "never lose content" and "honest claims only" into every session, and a hook ran every offline test whenever a spec task was marked done. [How Kiro was used](https://github.com/faizydroid/roundtrip-for-jira/blob/main/docs/kiroween.md#2-how-kiro-was-used) has the details.
+- **A core library with no Atlassian dependency,** in strict TypeScript. It turns ADF into Markdown with locked tokens, reads Markdown back into ADF, and runs the guard. The same code runs in the Forge functions, the playground and the tests.
+- **One editor,** in React and CodeMirror, shared by the Jira dialog and the playground. It shows the locked tokens as chips and cards.
+- **The Forge app** calls Jira's REST API as the user, with `asUser()`, and offers its two tools through one `rovo:mcp` module. Rolldown bundles its functions.
+- **The playground** is a static page on GitHub Pages, built and published by GitHub Actions, with a content security policy that blocks requests to other origins.
+- **The tests** are fast-check properties, example tests, adversarial tests for slow inputs, and Playwright checks in Chromium, with axe-core for accessibility.
+- **The demo video** is code too: an HTML page draws the motion graphics over screenshots of the published playground, and Kokoro-82M, an open-weight voice model, reads the narration.
+
+## Challenges we ran into
+
+- **Markdown can't write everything ADF can.** Early on, 26 of 388 generated blocks were locked when they didn't need to be, because some formatting, such as bold next to punctuation, couldn't be written back. Property tests found it. After a rewrite of the inline writer, the only blocks locked in generated documents are paragraphs that hold only line breaks, which are locked on purpose ([core check record](https://github.com/faizydroid/roundtrip-for-jira/blob/main/docs/checks/core-2026-11-19.md)).
+- **An input that froze the guard.** The adversarial tests found a 100,000-character edit of `*a*a*a…` that kept the guard busy for 177.6 seconds. A one-pass count before reading now refuses it in under a millisecond.
+- **Jira can't refuse a stale write.** Its edit endpoint has no conditional update. So the app reads the description again just before saving and refuses with `STALE_BASE` if it changed. It sends the write once, reads it back, and checks the issue's history for anyone else's change in between. The tests check all of this against a fake Jira.
+- **Forge's limits.** Forge's own bundler couldn't compile the code, so the app bundles its functions with Rolldown and Forge uploads them as they are. `forge lint` found that tool descriptions are capped at 255 characters. And every step of a save has a time budget, because Forge stops functions called from the UI at 25 seconds and tools at 55 ([Forge app check record](https://github.com/faizydroid/roundtrip-for-jira/blob/main/docs/checks/forge-app-2026-11-20.md)).
+
+## Accomplishments that we're proud of
+
+- **The #311 loss is refused.** Drop the screenshot as the connector did, and the guard refuses the save with `TOKEN_MISSING`, the line the screenshot was on, and how to fix it. One undo brings it back.
+- **Round trips are tested, not assumed.** There are 9 fast-check properties, each run on 2,000 generated cases. Among them: ADF to Markdown and back with no edit returns the same document, and every edit that touches a locked part is refused with the right code. A mutation check broke the code nine ways on purpose, and each breakage made at least one test fail.
+- **285 offline tests** in four packages, plus 21 checks of the Jira dialog and the playground in Chromium, and the playground's 14 browser checks again against the published page. axe-core found no problems on the published playground, in light and dark ([playground check record](https://github.com/faizydroid/roundtrip-for-jira/blob/main/docs/checks/playground-2026-11-21.md)).
+- **Nothing leaves the playground.** Its content security policy blocks requests to other origins. In the browser test of the published page, all 70 requests went to the page's own origin, and the page kept no cookies or local storage.
+- **The Jira app is deployed and installed** on a demo site, with two scopes (`read:jira-work` and `write:jira-work`), and `forge eligibility` reports it eligible for Atlassian's Runs on Atlassian program.
+
+## What we learned
+
+- **Questions are cheaper before the code.** With specs, the open questions came up in the requirements, where they were cheap to answer: whether the app acts only as the user, whether the agents' update tool needs a dry run, and whether the playground may open a pasted description.
+- **Property tests find what examples miss.** The needless locks, and an editor token scanner that missed tokens in some lists, both got past the example tests.
+- **Some facts only a deploy can settle.** The designs listed "points to verify", and two of them failed at the first deploy.
+- **A lossy conversion can cost more than formatting.** In the #311 test, losing one image node also cost the attachment: Jira deleted it.
+- **One line of steering can prevent a real mistake.** "Never run plain `forge`" kept Kiro off this machine's other `forge`, an Ethereum tool, and on Atlassian's pinned CLI.
+
+## What's next for Roundtrip for Jira
+
+- **Run the Jira app on a real site.** None of its functions has run on Jira yet. The first run needs a person in Jira to choose "Edit as Markdown" and allow access. Then come the checks its spec lists, such as the #311 case through the dialog and the update tool, a lossy edit, a stale edit, and what Jira changes when the description is read back.
+- **Connect agents to its MCP tools.** Once a site admin turns the tools on, Kiro and other MCP clients can edit descriptions through the guard.
+- **Test with real agents' edits.** The property tests draw Markdown from 41 snippets written by hand, not from what agents actually write.
+```
 
 ## 2. How Kiro was used
 
@@ -181,7 +219,7 @@ Kiroween's rules ask for the repo, the app's URL, a description, the video and a
 | Project name | Roundtrip for Jira |
 | Elevator pitch (the short tagline) | Edit Jira descriptions as plain Markdown, by hand or with an AI agent, without losing images, panels or mentions. A guard refuses any save that would drop something. (165 characters) |
 | Thumbnail | `submission/thumbnail.png`, 1200 by 800 (3:2): the video's title frame |
-| About the project (the story) | Section 1, pasted over Devpost's template. The field takes Markdown, so the headings, lists and links carry over |
+| About the project (the story) | Section 1's block, pasted over Devpost's template. It has the template's seven headings, from "Inspiration" to "What's next for Roundtrip for Jira". The field takes Markdown, so the lists and links carry over |
 | Built with | TypeScript, React, CodeMirror, Vite, Rolldown, Node.js, Atlassian Forge, Kiro, fast-check, Playwright, GitHub Actions, GitHub Pages, ffmpeg, Kokoro-82M |
 | Try it out | <https://faizydroid.github.io/roundtrip-for-jira/>, <https://github.com/faizydroid/roundtrip-for-jira> |
 | Video | The YouTube link, once the video is public |
