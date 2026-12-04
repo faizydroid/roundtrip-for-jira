@@ -220,10 +220,10 @@ Kiroween's rules ask for the repo, the app's URL, a description, the video and a
 | Elevator pitch (the short tagline) | Edit Jira descriptions as plain Markdown, by hand or with an AI agent, without losing images, panels or mentions. A guard refuses any save that would drop something. (165 characters) |
 | Thumbnail | `submission/thumbnail.png`, 1200 by 800 (3:2): the video's title frame |
 | About the project (the story) | Section 1's block, pasted over Devpost's template. It has the template's seven headings, from "Inspiration" to "What's next for Roundtrip for Jira". The field takes Markdown, so the lists and links carry over |
-| Built with | TypeScript, React, CodeMirror, Vite, Rolldown, Node.js, Atlassian Forge, Kiro, fast-check, Playwright, GitHub Actions, GitHub Pages, ffmpeg, Kokoro-82M |
-| Try it out | <https://faizydroid.github.io/roundtrip-for-jira/>, <https://github.com/faizydroid/roundtrip-for-jira> |
-| Video | The YouTube link, once the video is public |
-| Image gallery | `submission/thumbnail.png`, then `submission/gallery-1-locked.png` to `gallery-6-dark.png`, all 1200 by 800 (3:2) and under 1 MB |
+| Built with | `kiro, claude, typescript, react, codemirror, vite, rolldown, node.js, atlassian-forge, rovo, mcp, fast-check, playwright, axe-core, github-actions, github-pages, ffmpeg, kokoro`. `claude` names the model behind Kiro's agent (Claude Opus 5.5 in the Dec 4 session). Leave out `kiro-cli`: section 2 says Kiro's CLI wasn't used |
+| Try it out | Two links: <https://faizydroid.github.io/roundtrip-for-jira/> (the playground) and <https://github.com/faizydroid/roundtrip-for-jira> (the code) |
+| Demo video URL | The YouTube link. The form takes YouTube only, set to Public (not unlisted), and reviews the first 3 minutes; the video is 2:23 |
+| Image gallery | Ten images from `submission/`, all PNG, 1200 by 800 (3:2) and under 1 MB, in the video's order: `thumbnail.png`, `gallery-7-problem.png` (the #311 illustration), `gallery-1-locked.png` to `gallery-6-dark.png` (the playground), `gallery-8-jira-app.png` and `gallery-9-kiro.png` (frames from the video) |
 | Category | Resurrection |
 | Public GitHub repo | <https://github.com/faizydroid/roundtrip-for-jira> |
 | URL to the working app | <https://faizydroid.github.io/roundtrip-for-jira/>. No login is needed, so there are no credentials to give |
